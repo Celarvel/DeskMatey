@@ -1,6 +1,6 @@
 # DeskMatey
 
-A Celarvel desktop pet: an animated character that chats, reacts to what you do on your PC and plays the persona you pick. Its brain is a small local model, Qwen3.5-0.8B distilled from Qwen4-35B-A3B, with vision and many languages, running in under 1 GB of RAM. Screen reading, redaction and memory come from [BetterRecall](https://github.com/Celarvel/BetterRecall) over MCP.
+A Celarvel desktop pet: an animated character that chats, reacts to what you do on your PC and plays the persona you pick. Its brain is a small local model, Qwen3.5-0.8B distilled from Qwen4-35B-A3B, with vision and many languages, running in under 1 GB of RAM. It watches the desktop on its own (text only, no screenshots). Past activity, redacted screen text and images come from [BetterRecall](https://github.com/Celarvel/BetterRecall) over its IPC pipe.
 
 Status: planning. Nothing is trained yet. The plan is [docs/model-finetune-plan.md](docs/model-finetune-plan.md).
 

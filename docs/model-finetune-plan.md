@@ -26,10 +26,10 @@ DeskMatey is a Celarvel desktop pet: an animated character on the Windows deskto
 - reactions to desktop events (window switches, idle gaps, failed builds, late nights);
 - deciding when **not** to talk;
 - pet actions (animation, mood);
-- a quick look at an image: a low-resolution screen glance or a picture the user drops on the pet;
-- calls to BetterRecall when it needs memory or a careful, redacted reading of the screen.
+- desktop glances of its own: a text snapshot of what is happening on the desktop (foreground app, window titles, idle time), with no image;
+- calls to BetterRecall over its IPC pipe to search past activity, read its redacted text and look at its images.
 
-It does not do OCR, PII redaction, NSFW filtering or long-term memory itself (section 4).
+It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, and it sees no image that did not come through BetterRecall (section 4).
 
 ## 2. Decision log
 
@@ -45,6 +45,9 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself (se
 | 2026-12-11 (from the brief) | Response-only loss masking |
 | 2026-12-11 (from the brief) | Thinking off by default; GGUF Q4_K_M and Q4_0 export; quantized KV cache; append-only prompt layout |
 | 2026-12-11 [design] | Tool calls use Qwen's own chat-template tool format, so llama.cpp's tool parser reads them without custom code |
+| 2026-12-11 | DeskMatey talks to BetterRecall over its public IPC pipe, not MCP (section 4) |
+| 2026-12-11 | The pet takes its own desktop glances, as text only: no screenshot, mostly desktop actions (answers Q3) |
+| 2026-12-11 | Images reach the model only through BetterRecall (`thumb` of a stored capture). The earlier "user drops an image on the pet" input is out of scope |
 
 ## 3. Models
 
@@ -61,18 +64,34 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself (se
 
 ```mermaid
 flowchart LR
-  Events[Desktop event hooks] --> App[DeskMatey app]
-  User[User chat / dropped image] --> App
-  App -- prompt + optional small image --> Model[DeskMatey 0.8B in llama.cpp]
+  Hooks[Desktop hooks: windows, idle, input rate, media] --> App[DeskMatey app]
+  User[User chat] --> App
+  App -- prompt, image only from BetterRecall --> Model[DeskMatey 0.8B in llama.cpp]
   Model -- say / set_animation / set_mood / stay_silent --> App
-  Model -- query_betterrecall / look_screen --> App
-  App -- MCP tool call --> BR[BetterRecall MCP server]
-  BR -- redacted text, NSFW-gated image --> App
+  Model -- glance_desktop --> App
+  Model -- search_memory / open_memory / view_memory --> App
+  App -- one request per line --> BR[BetterRecall agent, public IPC pipe]
+  BR -- redacted text, WebP thumbnail --> App
 ```
 
-- BetterRecall already exposes a local MCP server (17 tools, per-tool approval tiers) with OCR, PII redaction, an NSFW gate and history search [verified: BetterRecall System Capabilities]. DeskMatey's app is an MCP client of it; the model never talks to BetterRecall directly.
-- `query_betterrecall` and `look_screen` are model-side names. The app maps them to BetterRecall MCP tools; the mapping is decided in phase 5 against the live tool catalog, not here.
-- **Without BetterRecall installed** the pet still works: memory calls return "unavailable", and screen glances use the app's own low-resolution capture, kept in RAM only (open question Q3).
+**Desktop glances (own, text only).** `glance_desktop` returns a short text snapshot the app builds from its own Windows hooks: foreground app and window title, the last few window switches, idle seconds, typing and mouse rate, whether media is playing, local time. No screenshot is taken. Titles stay in RAM and are never logged [design].
+
+**BetterRecall public pipe** [verified: BetterRecall architecture doc, section 2.2]:
+- Pipe `<ipc.pipeName>.<user SID>`, base name `BetterRecall` by default. **Off by default**: the user turns on `ipc.enabled` (Settings > IPC and MCP > Allow scripts). `ipc.allowClients` can restrict it to the DeskMatey executable.
+- Line protocol: one UTF-8 request per line, at most 4096 bytes; reply `{"ok":true,"data":...}` or `{"ok":false,"error":"..."}`.
+- The client checks the server the way BetterRecall's own CLI does: the server image is the BetterRecall agent in its install folder, in the same session, started before the connect. BetterRecall's `br-core` `PipeClient` does this and is AGPL like DeskMatey, so reusing it is an option for phase 5.
+- Data verbs answer `Store is locked.` while BetterRecall is locked. The app turns that into a `locked` tool result, and the model learns to say so in one line or stay silent.
+
+| Model tool | Pipe verb | BetterRecall setting | Returns |
+|---|---|---|---|
+| `search_memory` | `search <json>` | `ipc.enabled` | hits with ids, times, apps (redacted) |
+| `open_memory` | `get <id>` | `ipc.enabled` | redacted OCR text or transcript of one capture |
+| `view_memory` | `thumb <id> [w]` | `ipc.allowThumbnails` | WebP, 64-1280 px wide (default 320); the image goes to the model next turn |
+
+App-side only, never a model tool: `ping` and `version` at connect, `status` for lock and pause state, optionally `subscribe captures` as a second event feed.
+
+- Captures are OCR-read and redacted before BetterRecall stores them, so thumbnails come with on-screen PII already blanked [verified: BetterRecall System Capabilities, keyframe OCR and redaction].
+- **Without BetterRecall** (not installed, IPC off, or thumbnails off) the pet still works: desktop glances and chat run as normal, and memory tools return `unavailable`. The model learns all three results.
 
 ## 5. Output contract (tools and actions)
 
@@ -84,8 +103,12 @@ Each model turn is zero or one line of speech plus zero or more tool calls, or e
 | `set_animation` | `name` (enum from the character's sprite sheet) | Play an animation |
 | `set_mood` | `mood` (enum), `intensity` 0-1 | Change persistent mood |
 | `stay_silent` | `reason` (enum: busy, focused, repeat, nothing_new, late_spam) | Do nothing this turn |
-| `query_betterrecall` | `query`, optional `period` | Ask memory; result arrives as a tool message |
-| `look_screen` | none | Ask the app for a glance; image arrives next turn |
+| `glance_desktop` | none | Text snapshot of the desktop right now (section 4) |
+| `search_memory` | `query`, optional `period` | Search past activity in BetterRecall; hits arrive as a tool message |
+| `open_memory` | `id` | Redacted text of one hit |
+| `view_memory` | `id` | Thumbnail of one hit; the image arrives next turn |
+
+Tool results can also be `unavailable` (no BetterRecall, IPC off, thumbnails off) or `locked`.
 
 - The enums are listed in the system prompt per character, so the model learns to read them from the card rather than memorise one fixed set.
 - Malformed output is a bug the app must survive: it drops the turn and logs it. The gate (section 10) keeps this under 0.5%.
@@ -112,7 +135,7 @@ Qwen3.5 covers 201 languages [verified]; the fine-tune must not lose them. Propo
 2. **Scenarios.** Scripted generators produce event logs: app switches, idle gaps, typing bursts, build and test failures, music, meetings, late-night work, full-screen games. A noise generator adds rapid switch spam, repeated events and stale entries.
 3. **Teacher turns.** The teacher answers with thinking at `high` and the card, the event log and the tool list in context. Only the final answer is kept; the reasoning is dropped (thinking off in the student).
 4. **Judge pass.** A second teacher call scores each sample: persona fit, length, language match, tool validity, whether silence was the right call, safety. Samples under threshold are dropped. Deterministic checks run first: JSON parse, enum membership, language ID, sentence count.
-5. **Mock BetterRecall.** Memory and screen-reading samples use a mock MCP that returns plausible redacted results, so the student learns the call-then-answer loop.
+5. **Mock BetterRecall and mock desktop.** Memory samples use a mock of the public pipe that returns plausible redacted `search` and `get` results, real-sized thumbnails, and `unavailable` and `locked` errors, so the student learns the call-then-answer loop. Glance samples use a mock desktop snapshot from the scenario generator.
 
 ### 7.2 Mix (target about 80k samples, [design])
 
@@ -120,21 +143,23 @@ Qwen3.5 covers 201 languages [verified]; the fine-tune must not lose them. Propo
 |---|---|
 | 25% | Chat roleplay with the user, multi-turn, persona held for 10+ turns |
 | 25% | Reactions to events; **at least half of these end in `stay_silent`** |
-| 15% | Vision: screen glances and dropped images (section 7.3) |
-| 10% | Memory loop: `query_betterrecall` call, tool result, short answer |
+| 15% | Vision: `view_memory` thumbnails of past screens (section 7.3) |
+| 10% | Memory and glance loop: `glance_desktop`, `search_memory`, `open_memory` calls, tool result, short answer; includes `unavailable` and `locked` |
 | 10% | Long-context noise: 8-64K token logs where only the last relevant event matters |
 | 10% | Persona stability and safety: out-of-character pushes, jailbreak attempts, requests for long essays (stays short, stays in character) |
 | 5% | Replay: plain multilingual instruction data, so general skills and tier-3 languages are not forgotten |
 
 ### 7.3 Vision data
 
-- Screenshots: MIT-licensed real screenshots (AgentNet Ubuntu, GUI-360 Office), the sets BetterRecall's Embedding run3 used, plus rendered Windows-like scenes.
-- Photos the user might drop: CC BY images only (licence recorded per image). No research-only sets in training, the same rule as BetterRecall.
-- Glances are downscaled to the size the app will send (decided in phase 0 from the vision encoder's token cost) so training matches runtime.
+Every image the model sees at runtime is a BetterRecall thumbnail of a past screen, so training images are screenshots prepared the same way.
+
+- Sources: MIT-licensed real screenshots (AgentNet Ubuntu, GUI-360 Office), the sets BetterRecall's Embedding run3 used, plus rendered Windows-like scenes. No research-only sets in training, the same rule as BetterRecall.
+- Preparation: downscale to the `thumb` width the app will request (picked in phase 0 from the vision encoder's token cost; 320 is BetterRecall's default), WebP-encode, and blank some text boxes the way BetterRecall's redactor does, so the model sees redaction marks in training.
+- Tasks: say what the user was doing, find a detail the user asks about, or say the detail is not visible (or redacted) instead of guessing.
 
 ### 7.4 Content rules
 
-- SFW only. The pet refuses sexual content in character. BetterRecall's NSFW gate stays the image filter; the model is not one.
+- SFW only. The pet refuses sexual content in character. BetterRecall's NSFW gate decides what gets stored and shown; the model is not an image filter.
 - No real people's names in personas, no imitation of existing characters or brands.
 - Every dataset source and its licence goes into `data/SOURCES.md` before it is used.
 
@@ -169,7 +194,7 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Silence decision vs judge label | F1 ≥ 0.85 [design] |
 | Persona adherence, judged by the teacher, 1-5 | mean ≥ 4.0 and above the base model on every tier-1 language [design] |
 | Noise resilience | silence F1 and persona score at 32K within 3 points of the 2K score [design] |
-| Vision answers on held-out screenshots and photos, judged | above the base model; no drop on a general VQA sample [design] |
+| Vision answers on held-out thumbnails, judged; says "not visible" instead of guessing | above the base model; no drop on a general VQA sample [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
 | General skills (replay eval, tier 3 spot checks) | within 2 points of the base model [design] |
 | Runtime memory, Q4_K_M + mmproj + 32K q4_0 KV | < 1 GB resident |
@@ -186,18 +211,18 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Phase | Work | Done when |
 |---|---|---|
 | 0 | Repo, plan, tokenizer check, glance image size, sprite and tool enums | this doc approved; Q1-Q6 answered |
-| 1 | Generators, persona cards, mock MCP, 1k-sample pilot through teacher and judge | pilot passes manual review; throughput measured |
+| 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, 1k-sample pilot through teacher and judge | pilot passes manual review; throughput measured |
 | 2 | Full generation, dedupe, judge, eval-set freeze | ~80k samples, sources file complete |
 | 3 | Training runs A (LoRA) and A' (full), optional B and C, WiSE-FT | best run passes the model gates |
 | 4 | GGUF export, KV quant, memory and latency on the reference laptop | runtime gates pass |
-| 5 | App integration: llama.cpp host, BetterRecall MCP mapping, event hooks | pet runs a day on the dev PC |
+| 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
 | 6 | Model card, user approval, Hugging Face upload | published |
 
 ## 13. Open questions
 
 - **Q1.** Tier-1 language list (section 6): confirm or change.
 - **Q2.** Published name and visibility: `Celarvel/DeskMatey-1.0`, public after approval?
-- **Q3.** Screen glances without BetterRecall: allow the app's own RAM-only capture, or require BetterRecall for any screen image?
+- **Q3.** ~~Screen glances~~ Answered 2026-12-11: the pet takes its own desktop glances as text, no image; images come only from BetterRecall.
 - **Q4.** ~~Repo licence~~ Answered 2026-12-11: AGPL-3.0. Still open: the licence of the published weights (AGPL-3.0 like the code, or Apache 2.0 like the base).
 - **Q5.** Reference laptop for the runtime gates (CPU, RAM, iGPU).
 - **Q6.** GPU rental: provider and budget cap.
@@ -206,5 +231,5 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 
 - Qwen4-35B-A3B release, licence, vision and specs: [Pandaily](https://pandaily.com/qwen4-35b-a3b-open-weights), [munderdiffl.in](https://munderdiffl.in/blog/qwen4-35b-a3b/), [ai-tldr.dev](https://ai-tldr.dev/models/qwen4-35b-a3b/)
 - Qwen3.5 fine-tuning (bf16 LoRA, no QLoRA, vision flags, 3 GB at 0.8B, 201 languages): [Unsloth guide](https://unsloth.ai/docs/models/qwen3.5/fine-tune), [Unsloth notebooks](https://unsloth.ai/docs/get-started/unsloth-notebooks)
-- BetterRecall MCP, redaction and NSFW gate: `E:\System Architecture Documentation\BetterRecall\System Capabilities.md`
+- BetterRecall public pipe (verbs, frame, settings, client trust check): `E:\System Architecture Documentation\BetterRecall\BetterRecall.agents.md` section 2.2; redaction and NSFW gate: `System Capabilities.md` in the same folder
 - Earlier Celarvel fine-tune record (process lessons, licence rules, rental option): `E:\BetterRecall\docs\model-finetune-version1.md`
