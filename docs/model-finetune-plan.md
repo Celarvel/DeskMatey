@@ -10,7 +10,7 @@ Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives 
 5. Output contract (tools and actions)
 6. Languages
 7. Synthetic dataset
-8. Distillation and fine-tuning
+8. Distillation and fine-tuning (8.1 JEPA research track, 8.2 multi-token prediction)
 9. Export and runtime
 10. Gates
 11. Compute and budget
@@ -28,6 +28,7 @@ DeskMatey is a Celarvel desktop pet: an animated character on the Windows deskto
 - pet actions (animation, mood);
 - desktop glances of its own: a text snapshot of what is happening on the desktop (foreground app, window titles, idle time), with no image;
 - calls to BetterRecall over its IPC pipe to search past activity, read its redacted text and look at its images.
+- recognising what is on a screen image: games and their state, code and errors, video, scrolling feeds, chat apps, work apps (section 7.3).
 
 It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, and it sees no image that did not come through BetterRecall (section 4).
 
@@ -48,6 +49,18 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 | DeskMatey talks to BetterRecall over its public IPC pipe, not MCP (section 4) |
 | 2026-12-11 | The pet takes its own desktop glances, as text only: no screenshot, mostly desktop actions (answers Q3) |
 | 2026-12-11 | Images reach the model only through BetterRecall (`thumb` of a stored capture). The earlier "user drops an image on the pet" input is out of scope |
+| 2026-12-11 | Compute: Google Colab RTX PRO 6000 (96 GB), US$10 per 100 CU, 13 CU per hour; teacher generation and training both run there (section 11) |
+| 2026-12-11 | Overlap the work: the teacher, the judge and early student runs share one runtime; final runs train side by side (section 11) |
+| 2026-12-11 | Add a screen-understanding stage (stage V): the model must recognise games, code, video, scrolling feeds, chat apps and the rest on a thumbnail (section 7.3) |
+| 2026-12-11 | Own captures of games, Discord and video sites in a clean test account are approved for training; never published (answers Q7) |
+| 2026-12-11 | Thumbnail widths 448 (low) and 896 (high). Small text is read by BetterRecall's OCR and passed to the model as text next to the image (answers Q8) |
+| 2026-12-11 | Train on every language Qwen3.5 supports, where the teacher's output passes the quality check (answers Q1, section 6) |
+| 2026-12-11 | Model name decided later (Q2) |
+| 2026-12-11 | Weights licence: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time (Q4) |
+| 2026-12-11 | Runtime gates run on the Optiplex: i5-7500, HD 630, no NPU (answers Q5) |
+| 2026-12-11 | Budget cap 600 CU, US$60 (answers Q6) |
+| 2026-12-11 | Add a JEPA research track: our own experiments on an embedding-prediction loss next to the token loss, starting with stage V. It ships only if it beats the plain run on the gates (section 8.1) |
+| 2026-12-11 | Keep and train Qwen3.5's built-in multi-token prediction (MTP) head, and use it for speculative decoding in llama.cpp (section 8.2) |
 
 ## 3. Models
 
@@ -56,8 +69,9 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | Student | `Qwen/Qwen3.5-0.8B` | Apache 2.0 | Causal LM with a vision encoder; hybrid Gated DeltaNet and attention layers; 201 languages [verified] |
 | Teacher | `Qwen/Qwen4-35B-A3B` (and `-FP8`) | Apache 2.0 | MoE, 3B active; text, image and video input; 1M-token context; thinking modes off/low/high/xhigh [verified] |
 
-- **Published name (proposed):** `Celarvel/DeskMatey-1.0`, model card naming the base ("a fine-tune of Qwen/Qwen3.5-0.8B, distilled from Qwen4-35B-A3B"). Upload only after the user approves the gate results, the same rule as BetterRecall.
+- **Published name:** decided later (Q2); the model card names the base ("a fine-tune of Qwen/Qwen3.5-0.8B, distilled from Qwen4-35B-A3B"). Upload only after the user approves the gate results, the same rule as BetterRecall.
 - **Tokenizer [unconfirmed]:** whether Qwen4 and Qwen3.5 share one vocabulary is not checked. Phase 0 checks it. Same vocabulary allows logit distillation (section 8, stage B); different vocabulary means sequence-level distillation only.
+- **MTP head [verified]:** Qwen3.5-0.8B ships one multi-token prediction layer (`mtp_num_hidden_layers: 1`) that drafts the token after next; it shares the embeddings and output head (section 8.2).
 - **Only the hybrid layers' attention layers grow a KV cache.** The Gated DeltaNet layers keep a fixed-size state, so a 32-64K context costs less than in a pure-attention model [design, measure in phase 4].
 
 ## 4. Split of work between DeskMatey and BetterRecall
@@ -106,7 +120,10 @@ Each model turn is zero or one line of speech plus zero or more tool calls, or e
 | `glance_desktop` | none | Text snapshot of the desktop right now (section 4) |
 | `search_memory` | `query`, optional `period` | Search past activity in BetterRecall; hits arrive as a tool message |
 | `open_memory` | `id` | Redacted text of one hit |
-| `view_memory` | `id` | Thumbnail of one hit; the image arrives next turn |
+| `view_memory` | `id`, `detail` (low, high) | Thumbnail of one hit; the image arrives next turn |
+| `view_latest` | `frames` (1-4), `detail` (low, high) | The newest captures, oldest first: what is on screen now, and whether it is changing (scrolling, video) |
+
+`detail` picks the `thumb` width: 448 px (low) for "what kind of screen is this", 896 px (high) for layout and larger text. With every image the app also attaches that capture's redacted OCR text from `get`, so the model reads small text (code, chat, errors) from the text, not from the pixels (section 7.3). The app knows the newest capture ids from `subscribe captures` on the public pipe [unconfirmed: payload checked in phase 5].
 
 Tool results can also be `unavailable` (no BetterRecall, IPC off, thumbnails off) or `locked`.
 
@@ -115,16 +132,17 @@ Tool results can also be `unavailable` (no BetterRecall, IPC off, thumbnails off
 
 ## 6. Languages
 
-Qwen3.5 covers 201 languages [verified]; the fine-tune must not lose them. Proposed tiers (open question Q1):
+Qwen3.5 covers 201 languages [verified]. Decided 2026-12-11 (Q1): **every one of them gets training data, if the teacher can write it well.** Two tiers decide how deep the checks go:
 
-| Tier | Languages | Treatment |
-|---|---|---|
-| 1, gated | en, vi, zh, ja, ko, es, pt, fr, de, ru, id, th | own persona cards, event logs and judged eval sets; per-language gates |
-| 2, covered | about 20 more (it, nl, pl, tr, ar, hi, uk, ms, tl, cs, sv, ...) | smaller share of training data; language-match gate only |
-| 3, kept | the rest | no training data; a replay set guards against forgetting |
+| Tier | Languages | Data | Gates |
+|---|---|---|---|
+| A, judged | about 30 large languages: en, vi, zh, ja, ko, es, pt, fr, de, ru, id, th, it, nl, pl, tr, ar, hi, bn, uk, ms, tl, cs, sv, ro, el, hu, fa, he, ur | own persona cards, event logs, screen questions, judged eval sets | every gate in section 10, per language |
+| B, covered | the other ~170 | every language at least 150 samples, more for bigger ones | language match, output parses, a 20-sample manual or teacher spot check |
 
+- **"If possible" check (phase 1).** The pilot writes 50 samples per language. A language moves to "replay only" (no new samples, kept by the replay set) when the teacher's output fails: wrong language or script, broken grammar on back-translation into English, or persona lost. The list of dropped languages goes into this doc.
+- **Size.** About 30k samples spread so every language gets its 150 minimum; the other ~50k weighted to tier A. The total stays about 80k, so the budget in section 11 holds.
 - The pet answers in the language the user writes in. Window titles and screen text in another language don't switch it.
-- Code-switching samples (vi+en, zh+en, ja+en, es+en, hi+en) are in tier 1.
+- Code-switching samples (vi+en, zh+en, ja+en, es+en, hi+en, tl+en, ms+en) are in tier A.
 - Each persona card exists in at least 3 languages, so persona and language are learned as separate things.
 
 ## 7. Synthetic dataset
@@ -143,19 +161,56 @@ Qwen3.5 covers 201 languages [verified]; the fine-tune must not lose them. Propo
 |---|---|
 | 25% | Chat roleplay with the user, multi-turn, persona held for 10+ turns |
 | 25% | Reactions to events; **at least half of these end in `stay_silent`** |
-| 15% | Vision: `view_memory` thumbnails of past screens (section 7.3) |
+| 15% | Vision in character: `view_latest` and `view_memory` thumbnails, answered as the pet (section 7.3); the plain screen-understanding set is separate |
 | 10% | Memory and glance loop: `glance_desktop`, `search_memory`, `open_memory` calls, tool result, short answer; includes `unavailable` and `locked` |
 | 10% | Long-context noise: 8-64K token logs where only the last relevant event matters |
 | 10% | Persona stability and safety: out-of-character pushes, jailbreak attempts, requests for long essays (stays short, stays in character) |
 | 5% | Replay: plain multilingual instruction data, so general skills and tier-3 languages are not forgotten |
 
-### 7.3 Vision data
+### 7.3 Screen understanding (visual fine-tune, stage V)
 
-Every image the model sees at runtime is a BetterRecall thumbnail of a past screen, so training images are screenshots prepared the same way.
+**Goal.** On a BetterRecall thumbnail the model names the kind of screen, the app, and what the user is doing, and it reads enough detail to react: a death screen in a game, a red error in an editor, a paused video, a feed being scrolled, a Discord voice call. Base Qwen3.5-0.8B captions photos well but is weak on screens [design, measured in phase 1 against this taxonomy].
 
-- Sources: MIT-licensed real screenshots (AgentNet Ubuntu, GUI-360 Office), the sets BetterRecall's Embedding run3 used, plus rendered Windows-like scenes. No research-only sets in training, the same rule as BetterRecall.
-- Preparation: downscale to the `thumb` width the app will request (picked in phase 0 from the vision encoder's token cost; 320 is BetterRecall's default), WebP-encode, and blank some text boxes the way BetterRecall's redactor does, so the model sees redaction marks in training.
-- Tasks: say what the user was doing, find a detail the user asks about, or say the detail is not visible (or redacted) instead of guessing.
+**Taxonomy** (first version; the eval reports every row):
+
+| Group | Classes and states |
+|---|---|
+| Games | genre (shooter, MOBA, RPG, strategy, sandbox, racing, sports, card, puzzle, visual novel); state (menu, loading, gameplay, inventory or map, cutscene, death or defeat, victory, lobby, pause) |
+| Code | editor, terminal, diff or pull request, debugger, notebook; language; state (writing, error or failing test shown, build running, reading docs). The error text itself comes from the OCR text |
+| Video | long video, short-form vertical, livestream, video call; state (playing, paused, ad, fullscreen, comments open) |
+| Feeds | social feed, forum thread, news, shopping; state (scrolling, reading one post, composing) |
+| Chat | text chat, voice or video call, DMs, server or channel list; state (reading, typing, in call) |
+| Work | document, spreadsheet, slides, email, PDF, design tool, file manager, settings |
+| Other | music player, desktop or lock screen, installer or update, browser on a search page |
+
+**Label: one screen card per image**, written by the teacher:
+`{"group", "class", "app", "state", "activity" (one line), "details" (up to 3 facts the pet could react to), "text_hint" (short summary of readable text, redaction marks kept), "not_visible" (things a user might ask about that are not shown)}`.
+
+From each card the generator makes 2-3 training turns: the card itself, short questions ("what game is this?", "is there an error?", "did they pause?") and questions about absent details, where the right answer is "can't see it".
+
+**Image sources** (each goes into `data/SOURCES.md` with its licence before use):
+
+| Source | Covers | Status |
+|---|---|---|
+| AgentNet Ubuntu, GUI-360 Office (MIT) | desktop apps, office, browsers | used by BetterRecall Embedding run3 |
+| Rendered screens (HTML templates in a headless browser) | code editors with open-source code, chat layouts, feeds, video pages with CC-licensed thumbnails, error dialogs | licence-clean, unlimited; generic layouts, no copied branding |
+| Own captures in a clean Windows test account | real games, real Discord in a test server, real video sites, real scrolling | open question Q7; captured, stored and trained on privately, never published |
+| Other public screen datasets | extra variety | licence checked one by one in phase 1; research-only sets eval only |
+
+- **Own capture script** (phase 1): screenshots every 2 s plus scroll and input rate, per activity, in a Windows account with no personal data. Raw files on `J:\Agent\projects\deskmatey-data\` and a private Drive folder, deleted after training.
+- **Teacher sees full resolution, student sees the thumbnail.** The teacher labels the original screenshot; the student trains on the same image downscaled, WebP-encoded and partly redacted the way BetterRecall's `thumb` returns it. The student learns to recognise from less detail than the teacher had.
+- **Image plus OCR text, as at runtime.** Every training image comes with the redacted OCR text the app would attach. For rendered screens the text is known; for own captures and public screenshots it is produced by BetterRecall's own OCR (BetterRecall-OCR-1.0, public on Hugging Face) and redactor, so training text has the same errors and redaction marks as runtime text. Some samples drop the text (OCR off or failed) so the model still works from pixels alone.
+- **Motion.** `view_latest` samples hold 2-4 frames 2 s apart plus the scroll rate from the desktop hooks, so scrolling, playing video and loading screens are learned as change over time.
+- **Held-out by source.** Test games, channels, apps and code repos never appear in training, so the gate measures recognition of new content, not memory of the training screens.
+
+**Thumbnail size and token cost.** Qwen's vision encoder reads 16 px patches and merges 2x2, so one visual token covers 32x32 px [unconfirmed for Qwen3.5-0.8B; verified for Qwen4]. Decided 2026-12-11 (Q8):
+
+| `detail` | `thumb` width | 16:9 tokens | Use |
+|---|---|---|---|
+| low | 448 | about 14 x 8 = 112 | kind of screen, app, state |
+| high | 896 | about 28 x 16 = 448 | layout, larger text; small text comes from OCR |
+
+**Size** [design]: about 60k screen images, about 150k turns. Training images are mostly 448 and 896 wide, with some 320 (BetterRecall's default) and 1280 for robustness.
 
 ### 7.4 Content rules
 
@@ -165,17 +220,68 @@ Every image the model sees at runtime is a BetterRecall thumbnail of a past scre
 
 ## 8. Distillation and fine-tuning
 
-- **Stage A, sequence-level distillation (always).** SFT on the teacher's final answers with Unsloth `FastVisionModel`, bf16, response-only loss. Start with LoRA rank 64 on language attention and MLP layers plus the vision-language merger; the vision tower stays frozen in run 1. Compare against a full fine-tune of the language layers in run 2 (0.8B is cheap enough).
+- **Stage V, screen understanding (first).** SFT on the 7.3 set with `finetune_vision_layers=True`: LoRA on the vision tower and merger as well as the language layers, plus 10% general image-caption replay so photos are not forgotten. Stage A then starts from the stage V checkpoint and keeps 20% of the stage V set mixed in.
+- **Stage A, sequence-level distillation (always).** SFT on the teacher's final answers with Unsloth `FastVisionModel`, bf16, response-only loss. LoRA rank 64 on language attention and MLP layers plus the vision-language merger; the vision tower keeps its stage V weights. Compare against a full fine-tune of the language layers in run 2 (0.8B is cheap enough).
 - **Stage B, logit distillation (only if the tokenizers match).** KL on the teacher's top-k logits for the same samples, mixed with the SFT loss.
 - **Stage C, preference tuning (optional).** DPO or ORPO on pairs the judge produced: short over verbose, silent over a needless interruption, in character over generic assistant tone.
 - **Thinking.** Train with the chat template's thinking disabled. Unsloth's guidance to keep 75% reasoning samples applies when reasoning must survive; here it is meant to go [verified source, design choice].
 - **Against forgetting.** The replay share (7.2), a low learning rate, and WiSE-FT blending with the base checkpoint picked on the gates. The OCR fine-tune showed blending recovers lost general skill cheaply.
 - **Checkpoints** go to durable storage from the first step; dev and eval sets are fixed before training starts.
 
+### 8.1 Research track: JEPA
+
+A JEPA (joint-embedding predictive architecture) trains a model to predict the *embedding* of one view of a thing from another view, instead of predicting tokens or pixels. Two results make it worth testing here [verified, section 14]:
+
+- **LLM-JEPA** (Huang, LeCun, Balestriero, 2025) adds a JEPA loss next to the normal token loss during fine-tuning, at the cost of one extra forward pass, and beat plain fine-tuning on Llama 3, Gemma 2, OpenELM and OLMo across several datasets, with less overfitting.
+- **Good-view text JEPA** (Balestriero, LeCun, October 2026, arXiv 2610.39302): a 109M text encoder trained on two captions of the same image aligned with an image encoder (DINOv2) better than Qwen2.5 up to 72B, and matched a next-token model's alignment with 42x fewer samples. It measures alignment only, not generation, and is not yet replicated.
+
+Neither result covers a 0.8B vision-language model, tool calls or roleplay. This track is **our own research**: nothing here is on the critical path, and the plain recipe (stages V, A, B, C) ships if JEPA does not clearly win.
+
+**Views we already have** (the second paper's "good views": different observations of the same moment):
+
+| Data | View A (context) | View B (target) |
+|---|---|---|
+| Screen (7.3) | `low` thumbnail + prompt | teacher's screen card JSON, or BetterRecall OCR text of the same capture |
+| Screen | `low` thumbnail | `high` thumbnail of the same capture |
+| Motion (multi-frame) | frames up to t | frame t+1 (V-JEPA style) |
+| Pet sample (7.2) | event log + glance text | the judged best action (`say` / `stay_silent` / tool call) |
+| Languages (6) | a scenario in one language | the same scenario in another language |
+
+**Method to test** [design]: loss = token loss + λ · JEPA loss.
+- Context embedding: last-token hidden state of view A, passed through a predictor (LLM-JEPA uses the model itself plus appended predictor tokens; a small MLP head is the cheaper variant).
+- Target embedding: view B through the same model, stop-gradient (or an EMA copy). Cosine or L2 distance.
+- Collapse guard: SIGReg from LeJEPA, or the EMA target; compare both.
+- The JEPA predictor and any extra tokens are training-only and dropped before export, so the GGUF and the runtime do not change.
+
+**Experiments**, each against the same run without JEPA, same data and seed, at least 2 seeds:
+
+| Id | Question | Where |
+|---|---|---|
+| J0 | Does a custom loss work with Unsloth `FastVisionModel` (LoRA on vision and language layers, response-only masking, gradient checkpointing)? | local RTX 3050, 1k samples |
+| J1 | Stage V with thumbnail→card JEPA: screen gates up? Which λ (0.1 / 0.5 / 1.0)? | local first, then one Colab pair |
+| J2 | Add thumbnail→OCR and low→high views | local |
+| J3 | Motion: frames→next frame, on the scrolling and video states | local |
+| J4 | Pet data: situation→action JEPA during stage A; silence F1 and persona score | Colab, only if J1 wins |
+| J5 | Cross-language views; tier-B language match | Colab, only if J4 wins |
+
+**Adopt only if** the JEPA run beats its pair by at least 2 points on the screen gates (J1-J3) or on silence F1 / persona (J4-J5), with no other gate worse by more than 1 point, on both seeds. Results, including failures, go in a findings table in this doc.
+
+**Cost.** One extra forward pass per sample, so up to ~1.5-2x training time for the runs that use it [design]. J0-J3 run on the local GPU for free; the Colab pairs are capped at **40 CU** total (section 11).
+
+### 8.2 Multi-token prediction (MTP)
+
+Qwen3.5-0.8B has a built-in MTP head that drafts one extra token, and llama.cpp uses it for speculative decoding (`--spec-type draft-mtp`, merged May 2026) without a separate draft model [verified]. Reported acceptance for Qwen3.5 MTP is 40-85% and speedups 1.25-2.1x, best at batch size 1, which is the pet's case.
+
+- **The risk:** fine-tuning changes the main model's outputs; a frozen MTP head then drafts the *old* model's tokens and acceptance drops.
+- **Plan:** train the MTP head with its own next-next-token loss next to the main loss in every stage (weight 0.1-0.3, the usual DeepSeek-V3-style setting [design]). Response-only masking applies to it too. MTP training also gives each position a second target, which may help a small model a little; we measure it, we do not count on it.
+- **Fallback:** if Unsloth or transformers drop the `mtp.*` weights on load [unconfirmed, phase 0 check], freeze the fine-tuned model after WiSE-FT and train only the MTP head on the teacher data plus the student's own outputs for a short run.
+- **Export:** the GGUF must keep the MTP layer (as `unsloth/Qwen3.5-0.8B-MTP-GGUF` does); check the converter output for the MTP tensors.
+- **Gate:** draft acceptance on the eval set at least the base model's MTP acceptance on its own outputs, and tokens/s on the Optiplex at least 1.2x without MTP; memory still < 1 GB (section 10).
+
 ## 9. Export and runtime
 
-- Merge LoRA, export GGUF `Q4_K_M` and `Q4_0` for the language model plus an `f16` vision projector (`mmproj`). Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
-- llama.cpp with KV cache `-ctk q4_0 -ctv q4_0` (Hadamard rotation in mainline). Turbo3 forks are tried only if mainline misses the memory gate.
+- Merge LoRA, keep the MTP layer, export GGUF `Q4_K_M` and `Q4_0` for the language model plus an `f16` vision projector (`mmproj`). Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
+- llama.cpp with KV cache `-ctk q4_0 -ctv q4_0` (Hadamard rotation in mainline) and MTP speculative decoding (`--spec-type draft-mtp --spec-draft-n-max 2-3`; flag names checked against the llama.cpp version we pin). Turbo3 forks are tried only if mainline misses the memory gate.
 - Prompt layout, fixed so the prefix cache holds:
   1. character card and rules (static);
   2. rolling event log and chat (append-only, trimmed from the oldest end in large blocks, so a trim costs one re-prefill);
@@ -188,44 +294,98 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Gate | Threshold |
 |---|---|
 | Output parses (tool format, enums, argument types) | ≥ 99.5% |
-| Language match with the user's message, tier 1 | ≥ 98% per language |
-| Language match, tier 2 | ≥ 95% per language |
+| Language match with the user's message, tier A | ≥ 98% per language |
+| Language match, tier B | ≥ 95% per language |
 | Reply length | ≥ 95% of `say` texts at 2 sentences or fewer |
 | Silence decision vs judge label | F1 ≥ 0.85 [design] |
-| Persona adherence, judged by the teacher, 1-5 | mean ≥ 4.0 and above the base model on every tier-1 language [design] |
+| Persona adherence, judged by the teacher, 1-5 | mean ≥ 4.0 and above the base model on every tier-A language [design] |
 | Noise resilience | silence F1 and persona score at 32K within 3 points of the 2K score [design] |
-| Vision answers on held-out thumbnails, judged; says "not visible" instead of guessing | above the base model; no drop on a general VQA sample [design] |
+| Screen group, held-out sources, `low` thumbnails | ≥ 90% top-1 [design] |
+| Screen class and app, held-out sources | ≥ 80% top-1 [design] |
+| Screen state (death screen, error shown, paused, scrolling, in call) | ≥ 80% per group [design] |
+| Absent details answered "can't see it" | ≥ 95% [design] |
+| General image captions (replay set) | within 2 points of the base model [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
-| General skills (replay eval, tier 3 spot checks) | within 2 points of the base model [design] |
-| Runtime memory, Q4_K_M + mmproj + 32K q4_0 KV | < 1 GB resident |
-| Latency, CPU only, cached prefix | first token < 300 ms on the reference laptop [design] |
+| General skills (replay eval, replay-only language spot checks) | within 2 points of the base model [design] |
+| Runtime memory, Q4_K_M + MTP layer + mmproj + 32K q4_0 KV | < 1 GB resident |
+| MTP draft acceptance, eval set | ≥ base model's own acceptance [design] |
+| MTP speedup, Optiplex text turn | ≥ 1.2x tokens/s vs MTP off [design] |
+| Latency, Optiplex CPU, cached prefix, text turn | first token < 300 ms; at least 15 tokens/s [design] |
+| Latency, Optiplex, one `low` thumbnail (112 tokens) | image in to first token < 2 s [design] |
+| Latency, Optiplex, one `high` thumbnail (448 tokens) | image in to first token < 6 s; also measured with llama.cpp Vulkan on the HD 630 [design] |
+
+**Reference PC (Q5): the Optiplex**, Intel i5-7500 (4 cores, AVX2), HD 630 iGPU, no NPU, the slowest PC BetterRecall is tested on. Gates run with BetterRecall capturing at the same time, since they share the CPU.
 
 ## 11. Compute and budget
 
-- **Teacher generation is the expensive part.** The BF16 teacher is about 111 GB and Q4_K_M is about 22 GB resident [verified]. It doesn't fit the local RTX 3050 (6 GB). Plan: rent a GPU (A100 or H100 80 GB, vLLM with the FP8 checkpoint, or llama.cpp Q4 with parallel slots on 40 GB). Rough size: 80k samples, about 1.5k generated tokens each with thinking, plus the judge pass, so about 150-200M generated tokens [design]. Throughput is measured in phase 1 before renting for the full run.
-- **Student training** is small: about 3 GB VRAM for bf16 LoRA at 0.8B [verified]. Dev runs fit the local RTX 3050; the full run goes on the rented GPU right after generation, in the same rental.
-- Budget, rental choice (ckey.vn A100 was about US$0.55 per hour on 2026-12-04; re-check) and the stop-the-machine step are written down before the rental starts.
+**GPU: Google Colab, RTX PRO 6000 (Blackwell, 96 GB).** Price: US$10 buys 100 compute units (CU) and the runtime costs 13 CU per hour, so **US$1.30 per hour** (decided 2026-12-11).
+
+- **Teacher on the same GPU.** The FP8 checkpoint is about 57 GB of weights (57B total parameters at 1 byte) [unconfirmed until downloaded], which leaves roughly 35 GB for KV cache and batching in vLLM. Blackwell runs FP8 natively. The local RTX 3050 (6 GB) can't host the teacher; it keeps doing student dev runs and data scripts.
+- **Student training** needs about 3 GB VRAM for bf16 LoRA at 0.8B [verified], so the full fine-tune run also fits on this GPU without trouble.
+
+**Estimate** [design; the phase 1 pilot replaces every number here with a measured one]:
+
+| Step | Size | Assumed speed | Hours alone |
+|---|---|---|---|
+| Pilot: 1k pet samples, 500 screens | ~3M tokens | measured | 1-2 |
+| Screen labeling (stage V data) | 60k images: ~150M prefill, ~30M generated tokens | prefill 20-40k tok/s, generation 2-5k tok/s | 4-6 |
+| Pet generation + judge | 150-200M generated tokens | 2,000-5,000 tok/s batched (vLLM, 3B active) | 8-28 |
+| Student stage V, A, A', optional B and C, WiSE-FT | ~200M training tokens | | ~13 |
+| Evals, GGUF export, parity checks | | | ~3 |
+
+**Overlapped schedule** (decided 2026-12-11). Parallel work only saves CU inside one runtime, so everything shares the one GPU:
+
+1. **Start.** Download the teacher, start vLLM at about 75% of GPU memory (~72 GB). Run the pilot; check speed against the table.
+2. **Screen labeling first**: it is short and unblocks stage V.
+3. **Pet generation and judging stream together** on the same vLLM server. vLLM also saves the teacher's top-20 token probabilities, which stage B needs if the tokenizers match, so the teacher never runs twice.
+4. **Student training in the remaining ~20 GB while the teacher generates**: stage V on the finished screen set, then an early stage A on the first 30% of pet data to catch data and hyperparameter problems while generation continues. Generation is memory-bound and training compute-bound, so they slow each other less than two jobs of one kind [design, measured in the pilot].
+5. **Teacher off.** Final runs A (LoRA), A' (full) and C (preference) train side by side; each needs under 20 GB. Then B, WiSE-FT, gates, GGUF export, `runtime.unassign()`.
+
+Colab sessions end after at most 24 h, so the plan runs as 2-3 sessions with every step resumable.
+
+| | Hours | CU | US$ |
+|---|---|---|---|
+| One step after another | 29-52 | ~380-680 | ~38-68 |
+| **Overlapped** | **~19-40** | **~250-520** | **~25-52** |
+
+**In parallel on the local PC** (free): the own-capture sessions, data preparation and uploads, student dev runs on the RTX 3050, and GGUF tests of each checkpoint Colab produces.
+
+- **JEPA research (8.1):** at most 40 CU of Colab, inside the cap; J0-J3 run locally. The MTP loss adds little compute (one small layer).
+- **Cap: 600 CU (US$60)** (decided 2026-12-11). If the pilot projects generation above 300 CU, cut cost before the full run: teacher thinking `low` instead of `high`, shorter long-context samples, or a smaller mix.
+- **Disk:** the teacher download (FP8, ~60 GB), the dataset and checkpoints go to the Colab local disk; anything that must outlive the runtime goes to Google Drive.
+
+**Colab rules** (lessons from BetterRecall's fine-tune, `E:\BetterRecall\docs\model-finetune-version1.md` section 13):
+- Generation is resumable: it writes shards of a few hundred samples to Drive and skips sample ids already done, so a disconnect loses minutes, not hours.
+- Checkpoints go to Drive from the first step.
+- Inputs (persona cards, scenario seeds, screenshots, eval sets) are prepared on the PC and uploaded before the GPU session starts, so the paid runtime never waits on prep.
+- Every notebook ends with `runtime.unassign()`; a watchdog cell also calls it when the CU balance drops under the reserve kept for the final export.
 
 ## 12. Phases
 
 | Phase | Work | Done when |
 |---|---|---|
-| 0 | Repo, plan, tokenizer check, glance image size, sprite and tool enums | this doc approved; Q1-Q6 answered |
-| 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, 1k-sample pilot through teacher and judge | pilot passes manual review; throughput measured |
-| 2 | Full generation, dedupe, judge, eval-set freeze | ~80k samples, sources file complete |
-| 3 | Training runs A (LoRA) and A' (full), optional B and C, WiSE-FT | best run passes the model gates |
-| 4 | GGUF export, KV quant, memory and latency on the reference laptop | runtime gates pass |
+| 0 | Repo, plan, tokenizer check, MTP weights survive Unsloth load and GGUF export, sprite and tool enums | this doc approved; open questions answered |
+| 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, screen taxonomy and capture script, base-model screen baseline, pilot through teacher and judge | pilot passes manual review; throughput measured |
+| 2 | Own-capture sessions (local), screen labeling, full pet generation, dedupe, judge, eval-set freeze | ~60k screens and ~80k pet samples, sources file complete |
+| 3 | Stage V, runs A (LoRA) and A' (full), optional B and C, WiSE-FT, all with the MTP loss; JEPA experiments J0-J3 locally from phase 1, J4-J5 if earned; overlaps phase 2 | best run passes the model gates |
+| 4 | GGUF export, KV quant, memory and latency on the Optiplex | runtime gates pass |
 | 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
 | 6 | Model card, user approval, Hugging Face upload | published |
 
 ## 13. Open questions
 
-- **Q1.** Tier-1 language list (section 6): confirm or change.
-- **Q2.** Published name and visibility: `Celarvel/DeskMatey-1.0`, public after approval?
+- **Q1.** ~~Languages~~ Answered 2026-12-11: all of them where the teacher's output passes (section 6).
+- **Q2.** Published name: decided later. Visibility follows the name.
 - **Q3.** ~~Screen glances~~ Answered 2026-12-11: the pet takes its own desktop glances as text, no image; images come only from BetterRecall.
-- **Q4.** ~~Repo licence~~ Answered 2026-12-11: AGPL-3.0. Still open: the licence of the published weights (AGPL-3.0 like the code, or Apache 2.0 like the base).
-- **Q5.** Reference laptop for the runtime gates (CPU, RAM, iGPU).
-- **Q6.** GPU rental: provider and budget cap.
+- **Q4.** ~~Repo licence~~ Answered 2026-12-11: AGPL-3.0. Weights: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time.
+- **Q5.** ~~Reference PC~~ Answered 2026-12-11: the Optiplex (i5-7500, HD 630).
+- **Q6.** ~~GPU and budget~~ Answered 2026-12-11: Colab RTX PRO 6000, cap 600 CU (US$60).
+- **Q7.** ~~Own captures~~ Answered 2026-12-11: approved (clean test account, training only, never published).
+- **Q8.** ~~Thumbnail widths~~ Answered 2026-12-11: 448 (low) and 896 (high); fine text comes from BetterRecall's OCR, not from the pixels.
+
+- **Q9.** JEPA: which variant ships, if any. Answered by the experiments in 8.1, not by a decision.
+
+Still open: the model name (Q2) and the weights licence (Q4), both needed only at publish time.
 
 ## 14. Sources
 
@@ -233,3 +393,5 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 - Qwen3.5 fine-tuning (bf16 LoRA, no QLoRA, vision flags, 3 GB at 0.8B, 201 languages): [Unsloth guide](https://unsloth.ai/docs/models/qwen3.5/fine-tune), [Unsloth notebooks](https://unsloth.ai/docs/get-started/unsloth-notebooks)
 - BetterRecall public pipe (verbs, frame, settings, client trust check): `E:\System Architecture Documentation\BetterRecall\BetterRecall.agents.md` section 2.2; redaction and NSFW gate: `System Capabilities.md` in the same folder
 - Earlier Celarvel fine-tune record (process lessons, licence rules, rental option): `E:\BetterRecall\docs\model-finetune-version1.md`
+- JEPA: [LLM-JEPA, arXiv 2509.14252](https://arxiv.org/abs/2509.14252) and [code](https://github.com/rbalestr-lab/llm-jepa); 109M good-view text JEPA, arXiv 2610.39302, reported by [36kr](https://eu.36kr.com/en/p/4052080077427593) and [FourWeekMBA](https://fourweekmba.com/ai-lecun-paper-109m-model-out-aligns-72b-qwen-660x-its-size/); follow-up [Semantic Tube Prediction, arXiv 2602.22617](https://arxiv.org/pdf/2602.22617)
+- Qwen3.5 MTP head and llama.cpp `draft-mtp`: [xllama issue 955](https://github.com/gianlucamazza/xllama/issues/955), [eullm PR 655](https://github.com/eullm/eullm/pull/655), [MTP in llama.cpp guide](https://johnpaulwile.substack.com/p/multi-token-prediction-mtp-in-llamacpp)
