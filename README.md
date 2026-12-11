@@ -13,3 +13,7 @@ Status: planning. Nothing is trained yet. The plan is [docs/model-finetune-plan.
 | `configs/` | Training and generation configs |
 | `eval/` | Eval set definitions (the data itself is not committed) |
 | `data/` | Local only, not committed: generated datasets, checkpoints |
+
+## Licence
+
+AGPL-3.0, see [LICENSE](LICENSE). The base models (Qwen3.5-0.8B, Qwen4-35B-A3B) are Apache 2.0.

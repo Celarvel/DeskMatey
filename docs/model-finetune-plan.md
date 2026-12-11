@@ -35,7 +35,8 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself (se
 
 | When | Decision |
 |---|---|
-| 2026-12-11 | New repo `Celarvel/DeskMatey` (private for now), separate from BetterRecall and the Celarvel site |
+| 2026-12-11 | New repo `Celarvel/DeskMatey`, separate from BetterRecall and the Celarvel site; made public the same day |
+| 2026-12-11 | Repo licence AGPL-3.0 (`LICENSE`). The base models stay Apache 2.0 |
 | 2026-12-11 | Teacher **Qwen4-35B-A3B**, student **Qwen3.5-0.8B** |
 | 2026-12-11 | The student keeps vision; vision is part of the fine-tune, not an afterthought |
 | 2026-12-11 | Fine-tune targets: roleplay and desktop-pet behaviour |
@@ -197,7 +198,7 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 - **Q1.** Tier-1 language list (section 6): confirm or change.
 - **Q2.** Published name and visibility: `Celarvel/DeskMatey-1.0`, public after approval?
 - **Q3.** Screen glances without BetterRecall: allow the app's own RAM-only capture, or require BetterRecall for any screen image?
-- **Q4.** Repo licence: Apache 2.0 like the bases, or the BetterRecall split (UI MIT, backend AGPL-3.0)?
+- **Q4.** ~~Repo licence~~ Answered 2026-12-11: AGPL-3.0. Still open: the licence of the published weights (AGPL-3.0 like the code, or Apache 2.0 like the base).
 - **Q5.** Reference laptop for the runtime gates (CPU, RAM, iGPU).
 - **Q6.** GPU rental: provider and budget cap.
 
