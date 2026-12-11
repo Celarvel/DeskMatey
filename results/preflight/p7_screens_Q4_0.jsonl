@@ -1,0 +1,300 @@
+{"id": "rs012160", "group": "games", "class": "shooter", "state": "cutscene", "answer": "{\"group\": \"video\", \"class\": \"title\", \"state\": \"game\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010407", "group": "games", "class": "shooter", "state": "defeat", "answer": "{\"group\": \"video\", \"class\": \"title\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015217", "group": "games", "class": "shooter", "state": "gameplay", "answer": "{\"group\": \"games\", \"class\": \"game\", \"state\": \"game\"}", "group_ok": true, "class_ok": false}
+{"id": "rs015407", "group": "games", "class": "shooter", "state": "inventory_map", "answer": "{\"group\": \"games\", \"class\": \"game\", \"state\": \"game\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005545", "group": "games", "class": "shooter", "state": "loading", "answer": "{\"group\": \"other\", \"class\": \"video\", \"state\": \"38%\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015928", "group": "games", "class": "shooter", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004477", "group": "games", "class": "shooter", "state": "menu", "answer": "{\"group\": \"video\", \"class\": \"static_front\", \"state\": \"Static Front\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003269", "group": "games", "class": "shooter", "state": "pause", "answer": "{\"group\": \"video\", \"class\": \"menu\", \"state\": \"paused\"}", "group_ok": false, "class_ok": false}
+{"id": "rs008011", "group": "games", "class": "moba", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs000256", "group": "games", "class": "moba", "state": "defeat", "answer": "{\"group\": \"video\", \"class\": \"title\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011902", "group": "games", "class": "moba", "state": "gameplay", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"12 vs 37\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012128", "group": "games", "class": "moba", "state": "inventory_map", "answer": "{\"group\": \"games\", \"class\": \"inventory\", \"state\": \"cloak\"}", "group_ok": true, "class_ok": false}
+{"id": "rs017643", "group": "games", "class": "moba", "state": "loading", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs014514", "group": "games", "class": "moba", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs000753", "group": "games", "class": "moba", "state": "menu", "answer": "```json\n{\n  \"group\": \"games\",\n  \"class\": \"menu\",\n  \"state\": \"menu\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs001393", "group": "games", "class": "moba", "state": "pause", "answer": "{\"group\": \"video\", \"class\": \"desktop\", \"state\": \"idle\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006157", "group": "games", "class": "rpg", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"dialogue\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004818", "group": "games", "class": "rpg", "state": "defeat", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"title_screen\"}", "group_ok": false, "class_ok": false}
+{"id": "rs002752", "group": "games", "class": "rpg", "state": "gameplay", "answer": "{\"group\": \"games\", \"class\": \"game\", \"state\": \"game\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002713", "group": "games", "class": "rpg", "state": "inventory_map", "answer": "{\"group\": \"games\", \"class\": \"inventory\", \"state\": \"level 41\"}", "group_ok": true, "class_ok": false}
+{"id": "rs008178", "group": "games", "class": "rpg", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"thumbnail\", \"state\": \"0:00:00\"}", "group_ok": false, "class_ok": false}
+{"id": "rs014180", "group": "games", "class": "rpg", "state": "lobby", "answer": "{\n    \"group\": \"chat\",\n    \"class\": \"text\",\n    \"state\": \"text\"\n}", "group_ok": false, "class_ok": false}
+{"id": "rs013273", "group": "games", "class": "rpg", "state": "menu", "answer": "{\"group\": \"code\", \"class\": \"html\", \"state\": \"v1.16.8\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015864", "group": "games", "class": "strategy", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"A ponte caiu. Precisamos de outro caminho.\"}", "group_ok": false, "class_ok": false}
+{"id": "rs016469", "group": "games", "class": "strategy", "state": "defeat", "answer": "{\"group\": \"video\", \"class\": \"title\", \"state\": \"error\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001623", "group": "games", "class": "strategy", "state": "gameplay", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"5186 511 2024 9825  Turn 139\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003350", "group": "games", "class": "strategy", "state": "inventory_map", "answer": "{\"group\": \"game\", \"class\": \"inventory\", \"state\": \"item\"}", "group_ok": false, "class_ok": false}
+{"id": "rs017470", "group": "games", "class": "strategy", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"20%\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018311", "group": "games", "class": "strategy", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"player\", \"state\": \"ready\"}", "group_ok": false, "class_ok": false}
+{"id": "rs014632", "group": "games", "class": "strategy", "state": "menu", "answer": "{\"group\": \"work\", \"class\": \"text\", \"state\": \"Sair para a área de trabalho\"}", "group_ok": false, "class_ok": false}
+{"id": "rs007759", "group": "games", "class": "strategy", "state": "pause", "answer": "{\"group\": \"other\", \"class\": \"menu\", \"state\": \"game\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003026", "group": "games", "class": "sandbox", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"A ponte caiu. Precisamos de outro caminho.\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010596", "group": "games", "class": "sandbox", "state": "defeat", "answer": "{\"group\": \"video\", \"class\": \"title\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs014897", "group": "games", "class": "sandbox", "state": "gameplay", "answer": "{\"group\": \"code\", \"class\": \"pixel-art\", \"state\": \"game\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001949", "group": "games", "class": "sandbox", "state": "inventory_map", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Map\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003457", "group": "games", "class": "sandbox", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"thumbnail\", \"state\": \"idle\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010156", "group": "games", "class": "sandbox", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"ready\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015240", "group": "games", "class": "sandbox", "state": "menu", "answer": "{\"group\": \"games\", \"class\": \"menu\", \"state\": \"desktop\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014770", "group": "games", "class": "sandbox", "state": "pause", "answer": "{\"group\": \"code\", \"class\": \"pixel-art\", \"state\": \"game\"}", "group_ok": false, "class_ok": false}
+{"id": "rs019787", "group": "games", "class": "racing", "state": "cutscene", "answer": "{\"group\": \"video\", \"class\": \"subtitle\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011621", "group": "games", "class": "racing", "state": "defeat", "answer": "```json\n{\n    \"group\": \"games\",\n    \"class\": \"video\",\n    \"state\": \"15:31\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs000634", "group": "games", "class": "racing", "state": "gameplay", "answer": "{\"group\": \"games\", \"class\": \"game\", \"state\": \"desktop\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005963", "group": "games", "class": "racing", "state": "inventory_map", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"OCR text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015402", "group": "games", "class": "racing", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"thumbnail\", \"state\": \"100%\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011828", "group": "games", "class": "racing", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs019437", "group": "games", "class": "racing", "state": "menu", "answer": "{\"group\": \"games\", \"class\": \"menu\", \"state\": \"menu\"}", "group_ok": true, "class_ok": false}
+{"id": "rs019158", "group": "games", "class": "sports", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"speech\"}", "group_ok": false, "class_ok": false}
+{"id": "rs019404", "group": "games", "class": "sports", "state": "defeat", "answer": "{\"group\": \"other\", \"class\": \"logo\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018986", "group": "games", "class": "sports", "state": "gameplay", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"HOM 2 - 0 AWY 47:37\"}", "group_ok": false, "class_ok": false}
+{"id": "rs009842", "group": "games", "class": "sports", "state": "inventory_map", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Mapa\"}", "group_ok": false, "class_ok": false}
+{"id": "rs009701", "group": "games", "class": "sports", "state": "loading", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Fieldday Football\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012428", "group": "games", "class": "sports", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"waiting\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004985", "group": "games", "class": "sports", "state": "menu", "answer": "{\"group\": \"games\", \"class\": \"football\", \"state\": \"Fieldday Football\"}", "group_ok": true, "class_ok": false}
+{"id": "rs003453", "group": "games", "class": "sports", "state": "pause", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Fieldday Football\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003448", "group": "games", "class": "card", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012290", "group": "games", "class": "card", "state": "defeat", "answer": "{\"group\": \"video\", \"class\": \"title\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs013188", "group": "games", "class": "card", "state": "gameplay", "answer": "{\"group\": \"games\", \"class\": \"game\", \"state\": \"game\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004913", "group": "games", "class": "card", "state": "inventory_map", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Mapa\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010496", "group": "games", "class": "card", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"loading\"}", "group_ok": false, "class_ok": false}
+{"id": "rs013167", "group": "games", "class": "card", "state": "lobby", "answer": "```json\n{\n    \"group\": \"chat\",\n    \"class\": \"cardinal_clash\",\n    \"state\": \"ready\"\n}\n```", "group_ok": false, "class_ok": true}
+{"id": "rs001556", "group": "games", "class": "card", "state": "menu", "answer": "{\"group\": \"games\", \"class\": \"card\", \"state\": \"card\"}", "group_ok": true, "class_ok": true}
+{"id": "rs010390", "group": "games", "class": "card", "state": "pause", "answer": "{\"group\": \"game\", \"class\": \"menu\", \"state\": \"paused\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010313", "group": "games", "class": "puzzle", "state": "cutscene", "answer": "{\"group\": \"video\", \"class\": \"screen\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs002206", "group": "games", "class": "puzzle", "state": "defeat", "answer": "{\"group\": \"games\", \"class\": \"game\", \"state\": \"DÉFAITE\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014352", "group": "games", "class": "puzzle", "state": "gameplay", "answer": "{\"group\": \"code\", \"class\": \"text\", \"state\": \"42676 14\"}", "group_ok": false, "class_ok": false}
+{"id": "rs005951", "group": "games", "class": "puzzle", "state": "inventory_map", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Mapa\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003825", "group": "games", "class": "puzzle", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"thumbnail\", \"state\": \"0:00\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015318", "group": "games", "class": "puzzle", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018339", "group": "games", "class": "puzzle", "state": "menu", "answer": "{\"group\": \"code\", \"class\": \"v3.20.6\", \"state\": \"04:57\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018400", "group": "games", "class": "puzzle", "state": "pause", "answer": "{\"group\": \"games\", \"class\": \"menu\", \"state\": \"menu\"}", "group_ok": true, "class_ok": false}
+{"id": "rs017873", "group": "games", "class": "visual_novel", "state": "cutscene", "answer": "{\"group\": \"chat\", \"class\": \"dialogue\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs008597", "group": "games", "class": "visual_novel", "state": "defeat", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"DEFEAT\"}", "group_ok": false, "class_ok": false}
+{"id": "rs019452", "group": "games", "class": "visual_novel", "state": "gameplay", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001391", "group": "games", "class": "visual_novel", "state": "inventory_map", "answer": "{\"group\": \"games\", \"class\": \"map\", \"state\": \"game\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013568", "group": "games", "class": "visual_novel", "state": "loading", "answer": "{\"group\": \"video\", \"class\": \"loading\", \"state\": \"55%\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006230", "group": "games", "class": "visual_novel", "state": "lobby", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010524", "group": "games", "class": "visual_novel", "state": "menu", "answer": "```json\n{\n  \"group\": \"video\",\n  \"class\": \"slide\",\n  \"state\": \"presentation\"\n}\n```", "group_ok": false, "class_ok": false}
+{"id": "rs008749", "group": "code", "class": "editor", "state": "build_running", "answer": "{\"group\": \"work\", \"class\": \"cart\", \"state\": \"active\"}", "group_ok": false, "class_ok": false}
+{"id": "rs016718", "group": "code", "class": "editor", "state": "error", "answer": "{\"group\": \"work\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": false, "class_ok": false}
+{"id": "rs017951", "group": "code", "class": "editor", "state": "failing_test", "answer": "{\"group\": \"code\", \"class\": \"cart.ts\", \"state\": \"1\"}", "group_ok": true, "class_ok": false}
+{"id": "rs019900", "group": "code", "class": "editor", "state": "reading_docs", "answer": "{\"group\": \"code\", \"class\": \"cart.ts\"}", "group_ok": true, "class_ok": false}
+{"id": "rs012753", "group": "code", "class": "editor", "state": "writing", "answer": "{\"group\": \"code\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": true, "class_ok": false}
+{"id": "rs012666", "group": "code", "class": "editor", "state": "build_running", "answer": "{\"group\": \"code\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": true, "class_ok": false}
+{"id": "rs001619", "group": "code", "class": "editor", "state": "error", "answer": "{\"group\": \"work\", \"class\": \"cart.ts\", \"state\": \"cart\"}", "group_ok": false, "class_ok": false}
+{"id": "rs013169", "group": "code", "class": "editor", "state": "failing_test", "answer": "{\"group\": \"code\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013628", "group": "code", "class": "terminal", "state": "build_running", "answer": "{\"group\": \"code\", \"class\": \"git\", \"state\": \"2026. 10. 4.\"}", "group_ok": true, "class_ok": false}
+{"id": "rs012980", "group": "code", "class": "terminal", "state": "error", "answer": "{\"group\": \"work\", \"class\": \"bash\", \"state\": \"18:55\"}", "group_ok": false, "class_ok": false}
+{"id": "rs007044", "group": "code", "class": "terminal", "state": "failing_test", "answer": "{\"group\": \"work\", \"class\": \"bash\", \"state\": \"20:34\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011252", "group": "code", "class": "terminal", "state": "reading_docs", "answer": "{\"group\": \"code\", \"class\": \"bash\", \"state\": \"15:19\"}", "group_ok": true, "class_ok": false}
+{"id": "rs012495", "group": "code", "class": "terminal", "state": "writing", "answer": "{\"group\": \"code\", \"class\": \"git\", \"state\": \"git\"}", "group_ok": true, "class_ok": false}
+{"id": "rs010554", "group": "code", "class": "terminal", "state": "build_running", "answer": "{\"group\": \"code\", \"class\": \"git\", \"state\": \"git\"}", "group_ok": true, "class_ok": false}
+{"id": "rs003006", "group": "code", "class": "terminal", "state": "error", "answer": "{\"group\": \"work\", \"class\": \"bash\", \"state\": \"20:06\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006396", "group": "code", "class": "diff", "state": "build_running", "answer": "{\"group\": \"code\", \"class\": \"pull_request\", \"state\": \"merged\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014065", "group": "code", "class": "diff", "state": "failing_test", "answer": "{\"group\": \"code\", \"class\": \"commit\", \"state\": \"23:34\"}", "group_ok": true, "class_ok": false}
+{"id": "rs009687", "group": "code", "class": "diff", "state": "reviewing", "answer": "{\"group\": \"code\", \"class\": \"commit\", \"state\": \"commit\"}", "group_ok": true, "class_ok": false}
+{"id": "rs008638", "group": "code", "class": "diff", "state": "writing", "answer": "{\"group\": \"code\", \"class\": \"commit\", \"state\": \"add\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018009", "group": "code", "class": "diff", "state": "build_running", "answer": "{\"group\": \"code\", \"class\": \"commit\", \"state\": \"In progress\"}", "group_ok": true, "class_ok": false}
+{"id": "rs010671", "group": "code", "class": "diff", "state": "failing_test", "answer": "{\"group\": \"work\", \"class\": \"pull_request\", \"state\": \"pull\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011100", "group": "code", "class": "diff", "state": "reviewing", "answer": "{\"group\": \"code\", \"class\": \"cart\", \"state\": \"refactor\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002467", "group": "code", "class": "debugger", "state": "breakpoint", "answer": "{\"group\": \"code\", \"class\": \"cart.ts\", \"state\": \"cart\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014832", "group": "code", "class": "debugger", "state": "error", "answer": "{\"group\": \"code\", \"class\": \"typescript\", \"state\": \"terminal\"}", "group_ok": true, "class_ok": false}
+{"id": "rs012638", "group": "code", "class": "debugger", "state": "breakpoint", "answer": "{\"group\": \"coding\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012443", "group": "code", "class": "debugger", "state": "error", "answer": "{\"group\": \"other\", \"class\": \"cart.ts\", \"state\": \"cart.ts\"}", "group_ok": false, "class_ok": false}
+{"id": "rs008145", "group": "code", "class": "debugger", "state": "breakpoint", "answer": "{\"group\": \"code\", \"class\": \"cart.ts\", \"state\": \"cart\"}", "group_ok": true, "class_ok": false}
+{"id": "rs016940", "group": "code", "class": "debugger", "state": "error", "answer": "{\"group\": \"code\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": true, "class_ok": false}
+{"id": "rs011600", "group": "code", "class": "debugger", "state": "breakpoint", "answer": "{\"group\": \"code\", \"class\": \"cart.ts\", \"state\": \"cart.ts\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002352", "group": "code", "class": "notebook", "state": "error", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"python\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013805", "group": "code", "class": "notebook", "state": "running", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"2026-09-20 13:00\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018792", "group": "code", "class": "notebook", "state": "writing", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"python\"}", "group_ok": true, "class_ok": false}
+{"id": "rs008099", "group": "code", "class": "notebook", "state": "error", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"python\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013634", "group": "code", "class": "notebook", "state": "running", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"python\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005889", "group": "code", "class": "notebook", "state": "writing", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"python\"}", "group_ok": true, "class_ok": false}
+{"id": "rs017525", "group": "code", "class": "notebook", "state": "error", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"2026-04-27 17:00\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005291", "group": "code", "class": "notebook", "state": "running", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"scratchlab\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002130", "group": "video", "class": "long", "state": "ad", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"watch\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018908", "group": "video", "class": "long", "state": "comments_open", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"video\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014486", "group": "video", "class": "long", "state": "fullscreen", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"Réparer une vieille radio de brocante\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001496", "group": "video", "class": "long", "state": "paused", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"17:26\"}", "group_ok": true, "class_ok": false}
+{"id": "rs001584", "group": "video", "class": "long", "state": "playing", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"watch\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018313", "group": "video", "class": "long", "state": "ad", "answer": "{\"group\": \"video\", \"class\": \"thumbnail\", \"state\": \"2025-08-24\"}", "group_ok": true, "class_ok": false}
+{"id": "rs003743", "group": "video", "class": "long", "state": "comments_open", "answer": "{\"group\": \"video\", \"class\": \"thumbnail\", \"state\": \"thumbnail\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002408", "group": "video", "class": "long", "state": "fullscreen", "answer": "{\"group\": \"video\", \"class\": \"metadata\", \"state\": \"27:14  / 46:48\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002269", "group": "video", "class": "short", "state": "ad", "answer": "```json\n{\n    \"group\": \"video\",\n    \"class\": \"video\",\n    \"state\": \"1972086302\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs014104", "group": "video", "class": "short", "state": "comments_open", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003115", "group": "video", "class": "short", "state": "paused", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"247910746\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013332", "group": "video", "class": "short", "state": "playing", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"15:43\"}", "group_ok": true, "class_ok": false}
+{"id": "rs015656", "group": "video", "class": "short", "state": "ad", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"136241318\"}", "group_ok": true, "class_ok": false}
+{"id": "rs010857", "group": "video", "class": "short", "state": "comments_open", "answer": "{\"group\": \"chat\", \"class\": \"video\", \"state\": \"2025/10/15\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015182", "group": "video", "class": "short", "state": "paused", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"1096034317\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004774", "group": "video", "class": "livestream", "state": "ad", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"video\"}", "group_ok": true, "class_ok": false}
+{"id": "rs008612", "group": "video", "class": "livestream", "state": "fullscreen", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"TRỰC TIẾP 68K người đang xem\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003265", "group": "video", "class": "livestream", "state": "paused", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"video\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013646", "group": "video", "class": "livestream", "state": "playing", "answer": "```json\n{\"group\": \"video\", \"class\": \"video\", \"state\": \"idle\"}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs006415", "group": "video", "class": "livestream", "state": "ad", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"video\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005986", "group": "video", "class": "livestream", "state": "fullscreen", "answer": "{\"group\": \"video\", \"class\": \"ui\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs017923", "group": "video", "class": "livestream", "state": "paused", "answer": "```json\n{\"group\": \"video\", \"class\": \"video\", \"state\": \"live\"}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs014820", "group": "video", "class": "livestream", "state": "playing", "answer": "{\"group\": \"video\", \"class\": \"live\", \"state\": \"watching\"}", "group_ok": true, "class_ok": false}
+{"id": "rs001380", "group": "video", "class": "video_call", "state": "chat_open", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs000528", "group": "video", "class": "video_call", "state": "in_call", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"active\"}", "group_ok": true, "class_ok": false}
+{"id": "rs019367", "group": "video", "class": "video_call", "state": "screen_share", "answer": "{\"group\": \"work\", \"class\": \"presentation\", \"state\": \"16:47\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006175", "group": "video", "class": "video_call", "state": "chat_open", "answer": "{\"group\": \"chat\", \"class\": \"messages\", \"state\": \"typing\"}", "group_ok": false, "class_ok": false}
+{"id": "rs000609", "group": "video", "class": "video_call", "state": "in_call", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"call\"}", "group_ok": true, "class_ok": false}
+{"id": "rs012121", "group": "video", "class": "video_call", "state": "screen_share", "answer": "{\"group\": \"video\", \"class\": \"screen\", \"state\": \"presentation\"}", "group_ok": true, "class_ok": false}
+{"id": "rs000277", "group": "video", "class": "video_call", "state": "chat_open", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs017110", "group": "video", "class": "video_call", "state": "in_call", "answer": "```json\n{\"group\": \"video\", \"class\": \"video\", \"state\": \"video\"}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs003656", "group": "feeds", "class": "social", "state": "composing", "answer": "{\"group\": \"feeds\", \"class\": \"post\", \"state\": \"Morning walk by the river\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018799", "group": "feeds", "class": "social", "state": "reading", "answer": "{\"group\": \"feeds\", \"class\": \"feed\", \"state\": \"feed\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005692", "group": "feeds", "class": "social", "state": "scrolling", "answer": "{\"group\": \"feeds\", \"class\": \"feed\", \"state\": \"feed\"}", "group_ok": true, "class_ok": false}
+{"id": "rs006240", "group": "feeds", "class": "social", "state": "composing", "answer": "{\"group\": \"feeds\", \"class\": \"feed\", \"state\": \"post\"}", "group_ok": true, "class_ok": false}
+{"id": "rs011388", "group": "feeds", "class": "social", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003394", "group": "feeds", "class": "social", "state": "scrolling", "answer": "{\"group\": \"feeds\", \"class\": \"feed\", \"state\": \"post\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013206", "group": "feeds", "class": "social", "state": "composing", "answer": "```json\n{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}\n```", "group_ok": false, "class_ok": false}
+{"id": "rs008002", "group": "feeds", "class": "social", "state": "reading", "answer": "{\"group\": \"feeds\", \"class\": \"post\", \"state\": \"post\"}", "group_ok": true, "class_ok": false}
+{"id": "rs007299", "group": "feeds", "class": "forum", "state": "composing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001647", "group": "feeds", "class": "forum", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"forum\", \"state\": \"thread\"}", "group_ok": false, "class_ok": true}
+{"id": "rs017453", "group": "feeds", "class": "forum", "state": "scrolling", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012945", "group": "feeds", "class": "forum", "state": "composing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012285", "group": "feeds", "class": "forum", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"forum\", \"state\": \"chat\"}", "group_ok": false, "class_ok": true}
+{"id": "rs010276", "group": "feeds", "class": "forum", "state": "scrolling", "answer": "```json\n{\n  \"group\": \"chat\",\n  \"class\": \"help\",\n  \"state\": \"help\"\n}\n```", "group_ok": false, "class_ok": false}
+{"id": "rs017437", "group": "feeds", "class": "forum", "state": "composing", "answer": "{\"group\": \"chat\", \"class\": \"forum\", \"state\": \"new thread\"}", "group_ok": false, "class_ok": true}
+{"id": "rs004158", "group": "feeds", "class": "news", "state": "composing", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006080", "group": "feeds", "class": "news", "state": "reading", "answer": "{\"group\": \"feeds\", \"class\": \"news\", \"state\": \"citywireframe.news\"}", "group_ok": true, "class_ok": true}
+{"id": "rs006115", "group": "feeds", "class": "news", "state": "scrolling", "answer": "```json\n{\"group\": \"feeds\", \"class\": \"news\", \"state\": \"2026\"}\n```", "group_ok": true, "class_ok": true}
+{"id": "rs009389", "group": "feeds", "class": "news", "state": "composing", "answer": "```json\n{\n    \"group\": \"other\",\n    \"class\": \"news\",\n    \"state\": \"2026\"\n}\n```", "group_ok": false, "class_ok": true}
+{"id": "rs004721", "group": "feeds", "class": "news", "state": "reading", "answer": "{\"group\": \"other\", \"class\": \"news\", \"state\": \"2026\"}", "group_ok": false, "class_ok": true}
+{"id": "rs001983", "group": "feeds", "class": "news", "state": "scrolling", "answer": "{\"group\": \"feeds\", \"class\": \"news\", \"state\": \"citywireframe\"}", "group_ok": true, "class_ok": true}
+{"id": "rs017317", "group": "feeds", "class": "news", "state": "composing", "answer": "{\"group\": \"other\", \"class\": \"weather\", \"state\": \"citywireframe\"}", "group_ok": false, "class_ok": false}
+{"id": "rs007658", "group": "feeds", "class": "news", "state": "reading", "answer": "{\"group\": \"feeds\", \"class\": \"news\", \"state\": \"citywireframe\"}", "group_ok": true, "class_ok": true}
+{"id": "rs004814", "group": "feeds", "class": "shopping", "state": "composing", "answer": "{\"group\": \"other\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": false, "class_ok": false}
+{"id": "rs013352", "group": "feeds", "class": "shopping", "state": "reading", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"Trovebox\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018156", "group": "feeds", "class": "shopping", "state": "scrolling", "answer": "{\"group\": \"other\", \"class\": \"web\", \"state\": \"Trovebox\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011247", "group": "feeds", "class": "shopping", "state": "composing", "answer": "{\"group\": \"other\", \"class\": \"cart\", \"state\": \"cart\"}", "group_ok": false, "class_ok": false}
+{"id": "rs005210", "group": "feeds", "class": "shopping", "state": "reading", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"2025.1.22\"}", "group_ok": false, "class_ok": false}
+{"id": "rs009461", "group": "feeds", "class": "shopping", "state": "scrolling", "answer": "{\"group\": \"code\", \"class\": \"shop\", \"state\": \"active\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003226", "group": "feeds", "class": "shopping", "state": "composing", "answer": "{\"group\": \"other\", \"class\": \"product\", \"state\": \"product\"}", "group_ok": false, "class_ok": false}
+{"id": "rs007025", "group": "feeds", "class": "shopping", "state": "reading", "answer": "{\"group\": \"other\", \"class\": \"reviews\", \"state\": \"1K\"}", "group_ok": false, "class_ok": false}
+{"id": "rs017095", "group": "chat", "class": "text_chat", "state": "reading", "answer": "```json\n{\n  \"group\": \"chat\",\n  \"class\": \"general\",\n  \"state\": \"general\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs019402", "group": "chat", "class": "text_chat", "state": "typing", "answer": "```json\n{\n  \"group\": \"chat\",\n  \"class\": \"help\",\n  \"state\": \"help\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs008326", "group": "chat", "class": "text_chat", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013898", "group": "chat", "class": "text_chat", "state": "typing", "answer": "```json\n{\"group\": \"chat\", \"class\": \"general\", \"state\": \"general\"}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs018535", "group": "chat", "class": "text_chat", "state": "reading", "answer": "```json\n{\n    \"group\": \"chat\",\n    \"class\": \"general\",\n    \"state\": \"general\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs009690", "group": "chat", "class": "text_chat", "state": "typing", "answer": "{\"group\": \"chat\", \"class\": \"messages\", \"state\": \"text\"}", "group_ok": true, "class_ok": false}
+{"id": "rs006814", "group": "chat", "class": "text_chat", "state": "reading", "answer": "```json\n{\n  \"group\": \"chat\",\n  \"class\": \"help\",\n  \"state\": \"help\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs012656", "group": "chat", "class": "text_chat", "state": "typing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013636", "group": "chat", "class": "call", "state": "in_call", "answer": "```json\n{\"group\": \"video\", \"class\": \"study\", \"state\": \"online\"}\n```", "group_ok": false, "class_ok": false}
+{"id": "rs006604", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs013863", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"work\", \"class\": \"general\", \"state\": \"online\"}", "group_ok": false, "class_ok": false}
+{"id": "rs000985", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"chat\", \"class\": \"text\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs009498", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004285", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"Gaming\"}", "group_ok": true, "class_ok": false}
+{"id": "rs015604", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs003066", "group": "chat", "class": "call", "state": "in_call", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004171", "group": "chat", "class": "dms", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"messages\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs006290", "group": "chat", "class": "dms", "state": "typing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs003513", "group": "chat", "class": "dms", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"messages\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs011420", "group": "chat", "class": "dms", "state": "typing", "answer": "{\"group\": \"chat\", \"class\": \"whisperbox\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004358", "group": "chat", "class": "dms", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs007906", "group": "chat", "class": "dms", "state": "typing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs011696", "group": "chat", "class": "dms", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"whisperbox\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs000964", "group": "chat", "class": "dms", "state": "typing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"online\"}", "group_ok": true, "class_ok": false}
+{"id": "rs016295", "group": "chat", "class": "server_list", "state": "browsing", "answer": "```json\n{\n  \"group\": \"games\",\n  \"class\": \"games\",\n  \"state\": \"games\"\n}\n```", "group_ok": false, "class_ok": false}
+{"id": "rs019230", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"video\", \"class\": \"video\", \"state\": \"00:53\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018777", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": true, "class_ok": false}
+{"id": "rs009547", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"desktop\"}", "group_ok": false, "class_ok": false}
+{"id": "rs008077", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"date\", \"state\": \"19:22\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018050", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"time\", \"state\": \"04:54\"}", "group_ok": false, "class_ok": false}
+{"id": "rs005473", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"2026-12-07\"}", "group_ok": false, "class_ok": false}
+{"id": "rs013256", "group": "chat", "class": "server_list", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"08:02\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006050", "group": "work", "class": "document", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"document\", \"state\": \"projectplan\"}", "group_ok": true, "class_ok": true}
+{"id": "rs009579", "group": "work", "class": "document", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"window\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004595", "group": "work", "class": "document", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"document\", \"state\": \"screen\"}", "group_ok": true, "class_ok": true}
+{"id": "rs008466", "group": "work", "class": "document", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"document\", \"state\": \"text\"}", "group_ok": true, "class_ok": true}
+{"id": "rs014541", "group": "work", "class": "document", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"meeting notes\", \"state\": \"2026\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005430", "group": "work", "class": "document", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"document\", \"state\": \"document\"}", "group_ok": true, "class_ok": true}
+{"id": "rs001460", "group": "work", "class": "document", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"document\", \"state\": \"pdf\"}", "group_ok": true, "class_ok": true}
+{"id": "rs004888", "group": "work", "class": "document", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"document\", \"state\": \"text\"}", "group_ok": true, "class_ok": true}
+{"id": "rs006062", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"sheet\", \"state\": \"xlsx\"}", "group_ok": true, "class_ok": false}
+{"id": "rs011591", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"sheet\", \"state\": \"Excel\"}", "group_ok": true, "class_ok": false}
+{"id": "rs007972", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"sheet\", \"state\": \"xlsx\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018659", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"excel\", \"state\": \"xlsx\"}", "group_ok": true, "class_ok": false}
+{"id": "rs006780", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"code\", \"class\": \"excel\", \"state\": \"xlsx\"}", "group_ok": false, "class_ok": false}
+{"id": "rs007782", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"sheet\", \"state\": \"Excel\"}", "group_ok": true, "class_ok": false}
+{"id": "rs015021", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"excel\", \"state\": \"gridwell\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018415", "group": "work", "class": "spreadsheet", "state": "editing", "answer": "{\"group\": \"code\", \"class\": \"excel\", \"state\": \"xlsx\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018744", "group": "work", "class": "slides", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"notes\", \"state\": \"2026/5/20\"}", "group_ok": true, "class_ok": false}
+{"id": "rs006384", "group": "work", "class": "slides", "state": "presenting", "answer": "{\"group\": \"work\", \"class\": \"slide\", \"state\": \"text\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004836", "group": "work", "class": "slides", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"presentation\", \"state\": \"2025.10.15\"}", "group_ok": true, "class_ok": false}
+{"id": "rs004385", "group": "work", "class": "slides", "state": "presenting", "answer": "{\"group\": \"code\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004586", "group": "work", "class": "slides", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"text\", \"state\": \"Kết quả khảo sát khách hàng\"}", "group_ok": true, "class_ok": false}
+{"id": "rs016992", "group": "work", "class": "slides", "state": "presenting", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012744", "group": "work", "class": "slides", "state": "editing", "answer": "{\n    \"group\": \"work\",\n    \"class\": \"slide\",\n    \"state\": \"2\"\n}", "group_ok": true, "class_ok": false}
+{"id": "rs003862", "group": "work", "class": "slides", "state": "presenting", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": false, "class_ok": false}
+{"id": "rs013838", "group": "work", "class": "email", "state": "composing", "answer": "{\"group\": \"work\", \"class\": \"calendar\", \"state\": \"sent\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018080", "group": "work", "class": "email", "state": "inbox", "answer": "{\"group\": \"work\", \"class\": \"mail\", \"state\": \"inbox\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002768", "group": "work", "class": "email", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs005070", "group": "work", "class": "email", "state": "composing", "answer": "{\"group\": \"chat\", \"class\": \"inbox\", \"state\": \"inbox\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004512", "group": "work", "class": "email", "state": "inbox", "answer": "{\"group\": \"work\", \"class\": \"email\", \"state\": \"inbox\"}", "group_ok": true, "class_ok": true}
+{"id": "rs012485", "group": "work", "class": "email", "state": "reading", "answer": "{\"group\": \"chat\", \"class\": \"chat\", \"state\": \"chat\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015484", "group": "work", "class": "email", "state": "composing", "answer": "{\"group\": \"work\", \"class\": \"email\", \"state\": \"inbox\"}", "group_ok": true, "class_ok": true}
+{"id": "rs003263", "group": "work", "class": "pdf", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"plan\", \"state\": \"23:45\"}", "group_ok": true, "class_ok": false}
+{"id": "rs000418", "group": "work", "class": "pdf", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"meeting notes\", \"state\": \"pdf\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014335", "group": "work", "class": "pdf", "state": "reading", "answer": "```json\n{\"group\": \"work\", \"class\": \"report\", \"state\": \"quarterly\"}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs001844", "group": "work", "class": "pdf", "state": "reading", "answer": "```json\n{\n  \"group\": \"work\",\n  \"class\": \"document\",\n  \"state\": \"pdf\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs010451", "group": "work", "class": "pdf", "state": "reading", "answer": "```json\n{\n    \"group\": \"work\",\n    \"class\": \"meeting\",\n    \"state\": \"meeting\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs012206", "group": "work", "class": "pdf", "state": "reading", "answer": "```json\n{\"group\": \"work\", \"class\": \"pdf\", \"state\": \"screen\"}\n```", "group_ok": true, "class_ok": true}
+{"id": "rs016453", "group": "work", "class": "pdf", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"project\", \"state\": \"plan\"}", "group_ok": true, "class_ok": false}
+{"id": "rs000703", "group": "work", "class": "pdf", "state": "reading", "answer": "{\"group\": \"work\", \"class\": \"presentation\", \"state\": \"20:55\"}", "group_ok": true, "class_ok": false}
+{"id": "rs014299", "group": "work", "class": "design", "state": "editing", "answer": "{\"group\": \"code\", \"class\": \"text\", \"state\": \"План на следующий год\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001851", "group": "work", "class": "design", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"desktop\"}", "group_ok": true, "class_ok": false}
+{"id": "rs008116", "group": "work", "class": "design", "state": "editing", "answer": "{\"group\": \"work\", \"class\": \"card\", \"state\": \"Ergebnisse der Kundenumfrage\"}", "group_ok": true, "class_ok": false}
+{"id": "rs018605", "group": "work", "class": "design", "state": "editing", "answer": "{\"group\": \"code\", \"class\": \"html\", \"state\": \"Roadmap for next year\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004755", "group": "work", "class": "design", "state": "editing", "answer": "```json\n{\n  \"group\": \"work\",\n  \"class\": \"card\",\n  \"state\": \"1x PNG\"\n}\n```", "group_ok": true, "class_ok": false}
+{"id": "rs002423", "group": "work", "class": "design", "state": "editing", "answer": "{\"group\": \"code\", \"class\": \"text\", \"state\": \"1x PNG\"}", "group_ok": false, "class_ok": false}
+{"id": "rs008779", "group": "work", "class": "design", "state": "editing", "answer": "{\"group\": \"code\", \"class\": \"html\", \"state\": \"Feuille de route pour l'an prochain\"}", "group_ok": false, "class_ok": false}
+{"id": "rs009959", "group": "work", "class": "file_manager", "state": "browsing", "answer": "{\"group\": \"work\", \"class\": \"folder\", \"state\": \"folder\"}", "group_ok": true, "class_ok": false}
+{"id": "rs007455", "group": "work", "class": "file_manager", "state": "copying", "answer": "{\"group\": \"work\", \"class\": \"files\", \"state\": \"backup\"}", "group_ok": true, "class_ok": false}
+{"id": "rs000513", "group": "work", "class": "file_manager", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"desktop\"}", "group_ok": false, "class_ok": false}
+{"id": "rs005032", "group": "work", "class": "file_manager", "state": "copying", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"folder\"}", "group_ok": true, "class_ok": false}
+{"id": "rs002536", "group": "work", "class": "file_manager", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"files\", \"state\": \"folder\"}", "group_ok": false, "class_ok": false}
+{"id": "rs004744", "group": "work", "class": "file_manager", "state": "copying", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"open\"}", "group_ok": true, "class_ok": false}
+{"id": "rs005780", "group": "work", "class": "file_manager", "state": "browsing", "answer": "{\"group\": \"work\", \"class\": \"folder\", \"state\": \"folder\"}", "group_ok": true, "class_ok": false}
+{"id": "rs008751", "group": "work", "class": "file_manager", "state": "copying", "answer": "{\"group\": \"work\", \"class\": \"files\", \"state\": \"25%\"}", "group_ok": true, "class_ok": false}
+{"id": "rs003402", "group": "work", "class": "settings", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"settings\", \"state\": \"settings\"}", "group_ok": false, "class_ok": true}
+{"id": "rs010442", "group": "work", "class": "settings", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"settings\", \"state\": \"closed\"}", "group_ok": false, "class_ok": true}
+{"id": "rs011110", "group": "work", "class": "settings", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"active\"}", "group_ok": false, "class_ok": false}
+{"id": "rs011381", "group": "work", "class": "settings", "state": "browsing", "answer": "{\"group\": \"work\", \"class\": \"settings\", \"state\": \"sunnyslug\"}", "group_ok": true, "class_ok": true}
+{"id": "rs016119", "group": "work", "class": "settings", "state": "browsing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"Sistema\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003908", "group": "work", "class": "settings", "state": "browsing", "answer": "{\"group\": \"code\", \"class\": \"local\", \"state\": \"15.12.2025\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001960", "group": "work", "class": "settings", "state": "browsing", "answer": "```json\n{\n  \"group\": \"other\",\n  \"class\": \"settings\",\n  \"state\": \"00:21\"\n}\n```", "group_ok": false, "class_ok": true}
+{"id": "rs003971", "group": "other", "class": "music_player", "state": "paused", "answer": "{\"group\": \"work\", \"class\": \"playlist\", \"state\": \"12 songs\"}", "group_ok": false, "class_ok": false}
+{"id": "rs006584", "group": "other", "class": "music_player", "state": "playing", "answer": "{\"group\": \"video\", \"class\": \"playlist\", \"state\": \"playlist\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010821", "group": "other", "class": "music_player", "state": "paused", "answer": "{\"group\": \"feeds\", \"class\": \"playlist\", \"state\": \"Gym Set\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001890", "group": "other", "class": "music_player", "state": "playing", "answer": "{\"group\": \"feeds\", \"class\": \"playlist\", \"state\": \"playlist\"}", "group_ok": false, "class_ok": false}
+{"id": "rs015449", "group": "other", "class": "music_player", "state": "paused", "answer": "{\"group\": \"feeds\", \"class\": \"playlist\", \"state\": \"playlist\"}", "group_ok": false, "class_ok": false}
+{"id": "rs005566", "group": "other", "class": "music_player", "state": "playing", "answer": "{\"group\": \"feeds\", \"class\": \"playlist\", \"state\": \"playlists\"}", "group_ok": false, "class_ok": false}
+{"id": "rs002261", "group": "other", "class": "music_player", "state": "paused", "answer": "{\"group\": \"feeds\", \"class\": \"music\", \"state\": \"music\"}", "group_ok": false, "class_ok": false}
+{"id": "rs016986", "group": "other", "class": "music_player", "state": "playing", "answer": "{\"group\": \"feeds\", \"class\": \"playlist\", \"state\": \"playlist\"}", "group_ok": false, "class_ok": false}
+{"id": "rs002346", "group": "other", "class": "desktop", "state": "desktop", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"desktop\"}", "group_ok": true, "class_ok": true}
+{"id": "rs014501", "group": "other", "class": "desktop", "state": "lock_screen", "answer": "{\"group\": \"feeds\", \"class\": \"weather\", \"state\": \"rain\"}", "group_ok": false, "class_ok": false}
+{"id": "rs019503", "group": "other", "class": "desktop", "state": "desktop", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"screenshots\"}", "group_ok": false, "class_ok": true}
+{"id": "rs019029", "group": "other", "class": "desktop", "state": "lock_screen", "answer": "{\"group\": \"feeds\", \"class\": \"weather\", \"state\": \"0°\"}", "group_ok": false, "class_ok": false}
+{"id": "rs000183", "group": "other", "class": "desktop", "state": "desktop", "answer": "{\"group\": \"games\", \"class\": \"desktop\", \"state\": \"desktop\"}", "group_ok": false, "class_ok": true}
+{"id": "rs014123", "group": "other", "class": "desktop", "state": "lock_screen", "answer": "{\"group\": \"other\", \"class\": \"weather\", \"state\": \"rain\"}", "group_ok": true, "class_ok": false}
+{"id": "rs001891", "group": "other", "class": "desktop", "state": "desktop", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"desktop\"}", "group_ok": true, "class_ok": true}
+{"id": "rs009028", "group": "other", "class": "desktop", "state": "lock_screen", "answer": "{\"group\": \"feeds\", \"class\": \"weather\", \"state\": \"28° Cloudy\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012356", "group": "other", "class": "installer", "state": "complete", "answer": "{\"group\": \"video\", \"class\": \"desktop\", \"state\": \"open\"}", "group_ok": false, "class_ok": false}
+{"id": "rs017630", "group": "other", "class": "installer", "state": "installing", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"active\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010200", "group": "other", "class": "installer", "state": "update_ready", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"update\"}", "group_ok": false, "class_ok": false}
+{"id": "rs010348", "group": "other", "class": "installer", "state": "complete", "answer": "{\"group\": \"work\", \"class\": \"desktop\", \"state\": \"installation\"}", "group_ok": false, "class_ok": false}
+{"id": "rs012771", "group": "other", "class": "installer", "state": "installing", "answer": "{\"group\": \"work\", \"class\": \"setup\", \"state\": \"installing\"}", "group_ok": false, "class_ok": false}
+{"id": "rs001044", "group": "other", "class": "installer", "state": "update_ready", "answer": "{\"group\": \"code\", \"class\": \"desktop\", \"state\": \"open\"}", "group_ok": false, "class_ok": false}
+{"id": "rs007520", "group": "other", "class": "installer", "state": "complete", "answer": "{\"group\": \"video\", \"class\": \"desktop\", \"state\": \"open\"}", "group_ok": false, "class_ok": false}
+{"id": "rs003065", "group": "other", "class": "search", "state": "results", "answer": "{\"group\": \"other\", \"class\": \"search\", \"state\": \"https://howto.example\"}", "group_ok": true, "class_ok": true}
+{"id": "rs019873", "group": "other", "class": "search", "state": "typing", "answer": "{\"group\": \"other\", \"class\": \"weather\", \"state\": \"weather this we\"}", "group_ok": true, "class_ok": false}
+{"id": "rs007826", "group": "other", "class": "search", "state": "results", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"search\"}", "group_ok": false, "class_ok": false}
+{"id": "rs002588", "group": "other", "class": "search", "state": "typing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"web\"}", "group_ok": true, "class_ok": false}
+{"id": "rs009567", "group": "other", "class": "search", "state": "results", "answer": "{\"group\": \"other\", \"class\": \"web\", \"state\": \"web\"}", "group_ok": true, "class_ok": false}
+{"id": "rs001631", "group": "other", "class": "search", "state": "typing", "answer": "{\"group\": \"other\", \"class\": \"text\", \"state\": \"text\"}", "group_ok": true, "class_ok": false}
+{"id": "rs015052", "group": "other", "class": "search", "state": "results", "answer": "{\"group\": \"code\", \"class\": \"python\", \"state\": \"python\"}", "group_ok": false, "class_ok": false}
+{"id": "rs018935", "group": "other", "class": "search", "state": "typing", "answer": "{\"group\": \"other\", \"class\": \"desktop\", \"state\": \"2026-03-03\"}", "group_ok": true, "class_ok": false}

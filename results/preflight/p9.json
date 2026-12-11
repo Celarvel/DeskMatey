@@ -1,0 +1,185 @@
+{
+ "started": "2026-12-11 23:44:43",
+ "load": {
+  "ok": true,
+  "s": 28.1,
+  "vram_gb": 1.66,
+  "type": "PeftModelForCausalLM"
+ },
+ "mask_check": {
+  "ok": true,
+  "s": 1.5,
+  "image_tokens": 112,
+  "image_tokens_trained": 0,
+  "trained_fraction": 0.228,
+  "trained_text_sample0": "<think>\n\n</think>\n\n<tool_call>\n<function=say>\n<parameter=text>\nA red error at the bottom. Tests failing again?\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=set_mood>\n<parameter=mood>\nworried\n</parameter>\n<parameter=intensity>\n0.4\n</parameter>\n</function>\n</tool_call><|im_end|>",
+  "full_sample0_tail": "image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|image_pad|><|vision_end|>[view_latest result] What do you see?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>\n<function=say>\n<parameter=text>\nA red error at the bottom. Tests failing again?\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=set_mood>\n<parameter=mood>\nworried\n</parameter>\n<parameter=intensity>\n0.4\n</parameter>\n</function>\n</tool_call><|im_end|>\n",
+  "keys": [
+   "input_ids",
+   "attention_mask",
+   "mm_token_type_ids",
+   "pixel_values",
+   "image_grid_thw",
+   "labels"
+  ]
+ },
+ "sft": {
+  "ok": true,
+  "s": 183.9,
+  "losses": [
+   1.5608911514282227,
+   0.46917123794555665,
+   0.09938074350357055,
+   0.05335994362831116,
+   0.03877869248390198,
+   0.025546741485595704,
+   0.0314449816942215,
+   0.033775120973587036,
+   0.01922251135110855,
+   0.023807117342948915,
+   0.028342604637145996,
+   0.021711963415145873
+  ],
+  "runtime_s": 154.6352,
+  "vram_peak_gb": 2.65
+ },
+ "mtp": {
+  "ok": true,
+  "s": 107.2,
+  "log": [
+   {
+    "loss": 3.0122705459594727,
+    "grad_norm": 38.5,
+    "learning_rate": 8.666666666666667e-05,
+    "mtp_loss_0": 2.1245,
+    "mtp_top1_0": 0.6531,
+    "mtp_loss_1": 3.7206,
+    "mtp_top1_1": 0.4584,
+    "mtp_loss_2": 4.328,
+    "mtp_top1_2": 0.3824,
+    "epoch": 0.05,
+    "step": 5
+   },
+   {
+    "loss": 0.7781751155853271,
+    "grad_norm": 7.1875,
+    "learning_rate": 7e-05,
+    "mtp_loss_0": 0.5049,
+    "mtp_top1_0": 0.8842,
+    "mtp_loss_1": 0.9642,
+    "mtp_top1_1": 0.7816,
+    "mtp_loss_2": 1.2346,
+    "mtp_top1_2": 0.7319,
+    "epoch": 0.1,
+    "step": 10
+   },
+   {
+    "loss": 0.1811004400253296,
+    "grad_norm": 3.0625,
+    "learning_rate": 5.333333333333333e-05,
+    "mtp_loss_0": 0.1357,
+    "mtp_top1_0": 0.9673,
+    "mtp_loss_1": 0.197,
+    "mtp_top1_1": 0.95,
+    "mtp_loss_2": 0.2826,
+    "mtp_top1_2": 0.9252,
+    "epoch": 0.15,
+    "step": 15
+   },
+   {
+    "loss": 0.048337364196777345,
+    "grad_norm": 1.265625,
+    "learning_rate": 3.6666666666666666e-05,
+    "mtp_loss_0": 0.0415,
+    "mtp_top1_0": 0.9904,
+    "mtp_loss_1": 0.047,
+    "mtp_top1_1": 0.9911,
+    "mtp_loss_2": 0.0701,
+    "mtp_top1_2": 0.9847,
+    "epoch": 0.2,
+    "step": 20
+   },
+   {
+    "loss": 0.014083433151245116,
+    "grad_norm": 0.76171875,
+    "learning_rate": 2e-05,
+    "mtp_loss_0": 0.0118,
+    "mtp_top1_0": 0.9973,
+    "mtp_loss_1": 0.0138,
+    "mtp_top1_1": 0.9978,
+    "mtp_loss_2": 0.0211,
+    "mtp_top1_2": 0.9963,
+    "epoch": 0.25,
+    "step": 25
+   },
+   {
+    "loss": 0.012092943489551543,
+    "grad_norm": 0.59765625,
+    "learning_rate": 3.3333333333333333e-06,
+    "mtp_loss_0": 0.0102,
+    "mtp_top1_0": 0.9978,
+    "mtp_loss_1": 0.0127,
+    "mtp_top1_1": 0.9979,
+    "mtp_loss_2": 0.0165,
+    "mtp_top1_2": 0.9977,
+    "epoch": 0.3,
+    "step": 30
+   }
+  ]
+ },
+ "merge": {
+  "ok": true,
+  "s": 28.9,
+  "files": [
+   "chat_template.jinja",
+   "config.json",
+   "generation_config.json",
+   "model.safetensors-00001-of-00001.safetensors",
+   "model.safetensors.index.json",
+   "processor_config.json",
+   "tokenizer.json",
+   "tokenizer_config.json"
+  ],
+  "mtp_tensors_in_merged": 15
+ },
+ "gguf": {
+  "ok": true,
+  "s": 35.9,
+  "tensors": 299,
+  "mtp_tensors": 4,
+  "mtp_names": [
+   "blk.24.nextn.eh_proj.weight",
+   "blk.24.nextn.shared_head_norm.weight",
+   "blk.24.nextn.enorm.weight",
+   "blk.24.nextn.hnorm.weight"
+  ],
+  "quant_rc": 0
+ },
+ "llama_load": {
+  "ok": true,
+  "s": 12.1,
+  "vision_out": "\n<think>\n\n</think>\n\n<tool_call>\n<function=say_say>\n<parameter=text>\nA red error at the bottom. Tests failing again?\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=set_mood\n\n",
+  "mtp_rc": 1,
+  "mtp_tail": "error: invalid argument: -no-cnv\n"
+ },
+ "finished": "2026-12-11 23:51:23",
+ "llama_mtp_check_manual": {
+  "ok": true,
+  "note": "llama-cli rejected -no-cnv; rechecked with llama-server CPU -t 4, --spec-type draft-mtp --spec-draft-n-max 2",
+  "p9_Q4_0": {
+   "tok_s": 45.1,
+   "draft_n": 44,
+   "accepted": 30
+  },
+  "stock_Q4_0": {
+   "tok_s": 39.2,
+   "draft_n": 8,
+   "accepted": 6
+  }
+ },
+ "verdict": "PASS: LoRA vision+language, response-only mask (0 of 112 image tokens trained), MTP head trained (15 mtp tensors in merge, blk.24 MTP layer in GGUF), mmproj export, Q4_0 loads with vision and MTP drafting",
+ "notes": [
+  "flash-linear-attention was not installed during P9 (torch fallback); installed after; causal-conv1d does not build on Windows (fallback kernel)",
+  "b12977 converter writes fused tensors (attn_qkv_gate, ssm_beta_alpha) unlike the stock unsloth GGUF; llama.cpp b12977 loads both"
+ ]
+}

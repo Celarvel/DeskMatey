@@ -20,7 +20,7 @@ Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives 
 
 ## 1. What we are building
 
-DeskMatey is a Celarvel desktop pet: an animated character on the Windows desktop that chats, reacts to what the user is doing and roleplays a persona the user picks. The model is the pet's fast "System-1" brain. It runs locally, always on, in under 1 GB of RAM. It handles:
+DeskMatey is a Celarvel desktop pet: an animated character on the Windows desktop that chats, reacts to what the user is doing and roleplays a persona the user picks. The model is the pet's fast "System-1" brain. It runs locally, always on, in under 1 GB of RAM with the default Q4 build (section 9). It handles:
 
 - personality and roleplay, in short replies of 1-2 sentences;
 - reactions to desktop events (window switches, idle gaps, failed builds, late nights);
@@ -68,6 +68,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 | Persona vectors: a drift gate, and `set_mood` driving runtime control vectors if they survive quantization (section 8.5) |
 | 2026-12-11 | Runtime caches the vision encoder output per BetterRecall capture and prunes visual tokens of older images (section 9) |
 | 2026-12-11 (research revision) | Tokenizers match (verified), so per-token OPD works. Teacher thinking **off** for all generation. Data target 40-60k samples. Stage A is a full fine-tune; stage B cut unless money is left. JEPA local only. QAT only if pre-flight P8 shows a real Q4 loss. Runtime mood control vectors and custom visual token pruning moved out of version 1. CPU only on the Optiplex. No Colab money before the pre-flight tests P0-P12 pass (`docs/research-preflight.md`) |
+| 2026-12-11 | Ship three GGUF builds from one checkpoint: Q4 (default, under 1 GB), Q8_0 (opt-in quality build, under 1.5 GB) and F16 (reference for evals and source for community quants) (section 9). TurboQuant weight types stay out: fork only, no 0.8B results |
 | 2026-12-11 (research revision) | Generation and training run in phases on Colab, not side by side: co-located training starves vLLM's KV cache |
 
 ## 3. Models
@@ -313,7 +314,7 @@ The shipped model is Q4 on an old CPU, so every point lost to quantization is lo
 
 - Applies to the **last** training run only (after C, before WiSE-FT is fixed), targeting `Q4_0`; `Q4_K_M` is exported from the same checkpoint and compared.
 - **Check [unconfirmed]:** that Unsloth QAT works on Qwen3.5's hybrid DeltaNet layers, the vision merger and the MTP head (phase 0); a third-party Qwen3.5-4B QAT GGUF exists, which suggests it does.
-- **Research revision:** QAT only helps when its fake-quant matches the shipped format, and Unsloth's schemes (`int4`, `int8-int4`, `fp8-int4`) are not llama.cpp Q4_0 or Q4_K_M. Pre-flight P8 measures the stock model's Q4 loss on our evals: under ~1 point, skip QAT; over, a short (1-2k step) QAT with a symmetric int4 group-32 fake-quant matching Q4_0, self-distilled from the bf16 model. Q8_0 is not an escape: ~0.85 GB of weights alone breaks the memory gate.
+- **Research revision:** QAT only helps when its fake-quant matches the shipped format, and Unsloth's schemes (`int4`, `int8-int4`, `fp8-int4`) are not llama.cpp Q4_0 or Q4_K_M. Pre-flight P8 measures the stock model's Q4 loss on our evals: under ~1 point, skip QAT; over, a short (1-2k step) QAT with a symmetric int4 group-32 fake-quant matching Q4_0, self-distilled from the bf16 model. Q8_0 does not replace QAT: at ~0.85 GB of weights it breaks the 1 GB gate, so it ships only as the opt-in build (section 9).
 - **Gate:** every model gate measured on the GGUF, not the checkpoint; QAT `Q4_0` must be at least as good as plain `Q4_K_M`, or we ship `Q4_K_M`.
 
 ### 8.5 Persona vectors
@@ -328,7 +329,15 @@ Version 1 keeps use 1. Use 2 only if SFT visibly pushes the pet toward assistant
 
 ## 9. Export and runtime
 
-- Merge LoRA, keep the MTP layer, export GGUF `Q4_K_M` and `Q4_0` for the language model plus an `f16` vision projector (`mmproj`). Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
+- Merge LoRA, keep the MTP layer, convert once to GGUF `F16`, then quantize to `Q4_0`, `Q4_K_M` and `Q8_0`; one `f16` vision projector (`mmproj`) serves every build. Three builds ship:
+  | Build | Weights | Resident with mmproj + 32K q4_0 KV | Role |
+  |---|---|---|---|
+  | Q4 (`Q4_0` with QAT, else `Q4_K_M`) | ~0.5 GB | < 1 GB | default |
+  | `Q8_0` | ~0.85 GB | < 1.5 GB | opt-in quality build for PCs with RAM to spare |
+  | `F16` | ~1.6 GB | ~2 GB | reference for evals and debugging; source for community quants |
+
+  About a third of the weights is the 248K-token embedding table, which is why the files are large for 0.8B.
+- Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
 - llama.cpp with KV cache `-ctk q4_0 -ctv q4_0` (Hadamard rotation in mainline) and MTP speculative decoding (`--spec-type draft-mtp --spec-draft-n-max 2-3`; flag names checked against the llama.cpp version we pin). Turbo3 forks are tried only if mainline misses the memory gate.
 - Prompt layout, fixed so the prefix cache holds:
   1. character card and rules (static);
@@ -358,7 +367,9 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | General image captions (replay set) | within 2 points of the base model [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
 | General skills (replay eval, replay-only language spot checks) | within 2 points of the base model [design] |
-| Runtime memory, Q4_K_M + MTP layer + mmproj + 32K q4_0 KV | < 1 GB resident |
+| Runtime memory, Q4 build + MTP layer + mmproj + 32K q4_0 KV | < 1 GB resident |
+| Runtime memory, Q8_0 build, same setup | < 1.5 GB resident [design] |
+| Q8_0 build vs F16 on the eval harness | within 0.5 points on every model gate [design] |
 | MTP draft acceptance, eval set (if P4 keeps MTP on) | ≥ base model's own acceptance [design] |
 | MTP speedup, Optiplex text turn (if P4 keeps MTP on) | ≥ 1.2x tokens/s vs MTP off [design] |
 | Persona projection over a 32K chat (8.5) | no eval chat falls below the base model's in-character level [design] |

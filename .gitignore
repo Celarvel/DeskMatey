@@ -5,6 +5,7 @@ graphify-out/
 # Data, checkpoints and model files
 data/*
 !data/SOURCES.md
+!data/languages.json
 *.gguf
 *.safetensors
 *.bin
@@ -20,3 +21,6 @@ __pycache__/
 *.egg-info/
 
 .env*
+
+# Stray temp files from preflight runs
+ffcache*

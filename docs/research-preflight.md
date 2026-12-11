@@ -83,7 +83,7 @@ Top-k caching is biased; top-100 matched full KD on training loss only; biased t
 - Gemma 3 QAT cut the Q4_0 perplexity drop by 54%; TorchAO recovered 32-67% of the loss across models, 36% on Llama-3.2-1B.
 - QAT only helps when the fake-quant matches the shipped format. Unsloth's schemes (`int4`, `int8-int4`, `fp8-int4`) are not llama.cpp Q4_0 or Q4_K_M, and Qwen3.5 / `FastVisionModel` support is unverified.
 - **Decision rule:** P8 measures the stock model's Q4_0 vs bf16 loss on our evals. Under ~1 point: skip QAT. Over: a short QAT (1-2k steps) with a symmetric int4 group-32 fake-quant that matches Q4_0, self-distilled from the bf16 model.
-- Q8_0 is no escape: ~0.85 GB of weights alone breaks the 1 GB budget.
+- Q8_0 does not replace QAT: ~0.85 GB of weights breaks the 1 GB budget, so it ships only as the opt-in build next to Q4 and F16.
 
 ### 3.6 JEPA
 - LLM-JEPA: loss `CE + lambda * (1 - cos(pred, target))` on last-token final-layer states; ~2x compute (cut with `jepa_ratio`); tested only at 1B and above; with LoRA it needs rank 64+ (r32 gave almost nothing). L2 and InfoNCE variants collapsed or underperformed.
@@ -119,7 +119,7 @@ All free except P10 (API, a few dollars) and P11 (the first Colab hour). Each ha
 | P5 | Optiplex | Image encode at 112, 448 and 1024 tokens (`--image-max-tokens`) | thumbnail sizes kept or cut |
 | P6 | dev PC | KV quality: `llama-perplexity --kl-divergence` and long-context recall at f16, q8_0, q4_0 | q4_0 KV kept or q8_0 with shorter context |
 | P7 | dev PC | Base-model baseline with the P0 harness: persona, silence, tool format, screen taxonomy, languages; also the 0.8B GUI fine-tunes (Holo-3.1-0.8B, Sico-GUI-0.8B) on the screen set | the gap training must close; sets realistic gate numbers |
-| P8 | dev PC | Q4_0 and Q4_K_M vs bf16 on the P0 harness | QAT needed or not |
+| P8 | dev PC | Q4_0, Q4_K_M and Q8_0 vs F16 on the P0 harness; Q8_0 resident memory on the Optiplex | QAT needed or not; Q8_0 worth shipping as the opt-in build |
 | P9 | dev PC, RTX 3050 | Unsloth dry run, 1k samples, LoRA: vision layers on, response-only mask covers image tokens, MTP trainer, merge, **GGUF with mmproj and trained MTP head**, loads in llama.cpp | export path proven end to end |
 | P10 | dev PC + API | Teacher pilot through an API that serves Qwen4-35B-A3B (provider terms checked; **not** Alibaba Model Studio, whose terms forbid training competing models): persona cards, 50 samples per language, judge prompts, screen cards on 50 images | prompts frozen, language drop list, sample length known; costs a few dollars, not Colab hours |
 | P11 | dev PC, RTX 3050 | OPD loop with Qwen3.5-2B or 4B as stand-in teacher; length, EOS and repetition logging; token alignment between template, tokenizer and scorer | loop runs 50 steps without collapse |
@@ -133,6 +133,30 @@ All free except P10 (API, a few dollars) and P11 (the first Colab hour). Each ha
 - **Use it for:** P10 prompt and format work (persona cards, scenarios, judge, screen cards) on a few hundred samples; a correctness check of the P11 scoring path. **Not for:** final data or safety and refusal samples (abliterated, 3-bit, behaviour shifted from the official FP8 teacher); the 200-language pilot (~10k samples would take ~20 h at 20 tok/s, so that pilot moves to the Colab smoke session or an API); the full P11 loop (a 64 x 4 x 300-token step is ~77k positions, over an hour per step).
 - **P11 plan:** the loop itself runs with Qwen3.5-2B in PyTorch as the stand-in teacher (full logprobs, fast); a scaled-down run (8 prompts x 2 samples x 128 tokens per step) checks the same loop against the local Qwen4 through the walking scorer.
 - **GPU sharing:** P9 and P11 need the RTX 3050. Before a run: check `http://127.0.0.1:8080/_gate/ai/flat` (proceed only when `ai.agent=0` and `ai.phase_name` is asleep or idle), then `model unload` and `stop wake-proxy` through `powershell -NoProfile -File "E:\Local LLM\Scripts\aipipe.ps1" -c "<command>"`; after the run, always `start wake-proxy`, also on failure. Keep the window short (the Discord bot uses the model ad hoc). Never change its `config.env`; ask that session for setting changes.
+
+**API teacher for P10** (BazaarLink listing `qwen/qwen4-35b-a3b`, seen 2026-12-12):
+- **Listing:** US$0.06 input, US$0.36 output, US$0.003 cache read per 1M tokens; 1M context; text, image and video in. Last 24 h: 100% availability, 855 ms to first token, 88 tok/s per stream.
+- **P10 pilot cost:** ~11k requests (50 per language x 200 languages, plus persona cards, judge prompts and 50 screen cards). At ~2k input and ~300 output tokens each, that is ~US$1.5-2.5.
+- **Full generation:** the 59,875 prepared prompts at 40-60M output tokens and ~390M input tokens (the long-context rows dominate) cost ~US$25-45 uncached. That is in line with the OpenRouter estimate in section 6.
+  - One stream at 88 tok/s would take ~190 h for 60M tokens, so the run needs ~20 parallel requests. The rate limits are not on the page.
+- **Terms check (2026-12-12).** The routes for Qwen4-35B-A3B, with their published terms:
+
+| Route | Price in / out / cache per 1M | Output-training clause | Verdict |
+|---|---|---|---|
+| BazaarLink | 0.06 / 0.36 / 0.003 | None; "you retain all rights to ... outputs" (s7); upstream provider terms apply (s2); NSFW of any kind banned (s4) | **No** while the upstream is unknown: the price equals Alibaba Cloud's list price, so it likely routes to Model Studio |
+| LLM Gateway (any provider) | +5% fee | s6 bans "develop or train a competing product or model using Service outputs, including through distillation" | **No**: the student is a distillation; "competing" is undefined |
+| FlexAI direct (Token Factory, FR, FP8) | ~0.04 / 0.30 / 0.005 | Terms: client owns "results" (5.2), zero data retention (5.4), California law. The AUP has boilerplate bans on "automated or non-human means", "revenue-generating endeavor" and competing with FlexAI | **Best candidate**, after FlexAI confirms in writing that bulk API generation, training a small model on the outputs and releasing that model as open source (funded by donations) are allowed |
+| Consensus Protocol (US) | 0.05 / 0.30 / 0.005-0.01 | No terms found | Unknown |
+
+- **FlexAI official listing (2026-12-12):** Qwen4-35B-A3B costs US$0.04 input, US$0.30 output and US$0.005 cached input per 1M tokens. It is Apache-2.0, served in FP8 (the official `Qwen/Qwen4-35B-A3B-FP8` weights), serverless, with a 1M context and image input.
+- **FlexAI vs the Colab RTX PRO 6000, for generation only:**
+  - **FlexAI:** pet samples + judge cost ~US$12-18 for output and ~US$9-16 for input (depending on how much of the input is cached). Screen cards cost ~US$8. That is **~US$30-40 in total**.
+  - **Colab:** 6-14.5 GPU-hours at 10-13 CU/h, i.e. 60-190 CU, costs **~US$6-19**. This assumes the unmeasured 1.5-3k tok/s.
+  - Break-even is ~700 tok/s of sustained output per GPU, counting prefill time. The long-context rows (390M input tokens) add hours of prefill that the budget table does not count.
+  - OPD needs the teacher on the GPU regardless.
+  - P13 decides which is cheaper. Until then, use the API for the P10 pilot.
+- **Next:** email FlexAI for that written confirmation; check whether Token Factory returns logprobs (OPD needs a GPU either way); confirm the Qwen4 weights licence (Apache 2.0 expected) allows distillation.
+- **Sources:** bazaarlink.ai/en/terms, llmgateway.io/legal/terms, flex.ai/terms-of-service, flex.ai/acceptable-use-policy, llmgateway.io/providers.
 
 Also before Colab: own-capture sessions done and OCR'd through BetterRecall locally; all inputs uploaded to Drive; every Colab notebook ends in `runtime.unassign()` with an idle watchdog.
 

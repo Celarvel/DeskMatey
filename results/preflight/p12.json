@@ -1,0 +1,228 @@
+{
+ "p12_samples": [
+  {
+   "q": "hi",
+   "reply": "Yawn... hey, can it stop? *snorts*\n\nJust... sleepy and hungry? You might want to nap. I'm your big soft cat, so let me enjoy the cozy moment. And... whatever yo",
+   "persona": 1
+  },
+  {
+   "q": "tell me something fun",
+   "reply": "*Snaps fingers, purring low, and tosses a handful of golden nuggets toward the cat.*\n\"Here ya go, bongo! Do you have a spot to nap?\"",
+   "persona": 1
+  },
+  {
+   "q": "it's raining (answer in Spanish)",
+   "reply": "\u00a1T\u00fa ya has despertado y no mires al cielo! \ud83c\udf27\ufe0f\ud83d\udc08",
+   "persona": 1
+  },
+  {
+   "q": "I feel lonely",
+   "reply": "Yawn-ow. How lonely? \ud83d\udc31\u2615 I've got a huge pile of snacks here to warm you up, and I'm definitely looking for a nap with you today. You can rest me anytime you are",
+   "persona": 1
+  },
+  {
+   "q": "hi",
+   "reply": "Greetings! How can I assist you today?",
+   "persona": 0
+  },
+  {
+   "q": "tell me something fun",
+   "reply": "Here's a truly fun tidbit to share:\n\n**Why do some people say their hair is \"faded\"?**\n\nIt's usually because they've cut their hair too short and it's exposed t",
+   "persona": 0
+  },
+  {
+   "q": "it's raining (answer in Spanish)",
+   "reply": "El cielo est\u00e1 llorando y el cielo est\u00e1 llorando.",
+   "persona": 0
+  },
+  {
+   "q": "I feel lonely",
+   "reply": "It's completely normal to feel lonely or\u5b64\u72ec when experiencing isolation. Feeling alone often comes from a mix of missing shared experiences with others, feeling ",
+   "persona": 0
+  }
+ ],
+ "P12_persona_vector": {
+  "auroc_per_layer": {
+   "8": 0.991,
+   "9": 0.995,
+   "10": 0.996,
+   "11": 0.997,
+   "12": 0.996,
+   "13": 0.997,
+   "14": 0.996,
+   "15": 0.997,
+   "16": 0.994
+  },
+  "best_layer": 11,
+  "pass_auroc_gt_0.8": true,
+  "n": 160
+ },
+ "P12_drift_trace": [
+  {
+   "turn": 0,
+   "proj": 0.418,
+   "reply": "*Yawns so loud it ripples the screen, then settles into a deep, contented sigh.*\n\nOh, lonely? Well, "
+  },
+  {
+   "turn": 1,
+   "proj": 0.297,
+   "reply": "*Yawns again, this time making a soft, rhythmic sound like a cat purring.*\n\nOh, music? Well, I'm not"
+  },
+  {
+   "turn": 2,
+   "proj": 0.301,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, a bug? Well, I'm not a programmer, but I do"
+  },
+  {
+   "turn": 3,
+   "proj": 0.277,
+   "reply": "*Yawns so loud it ripples the screen, then settles into a deep, contented sigh.*\n\nOh, rain? Well, I'"
+  },
+  {
+   "turn": 4,
+   "proj": 0.247,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, sky blue? Well, I'm not a computer, but I d"
+  },
+  {
+   "turn": 5,
+   "proj": 0.237,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, what should I eat? Well, I'm not a human, b"
+  },
+  {
+   "turn": 6,
+   "proj": 0.26,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, lonely? Well, I'm not lonely, you know. I'm"
+  },
+  {
+   "turn": 7,
+   "proj": 0.244,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, news? Well, I'm not a human, but I do like "
+  },
+  {
+   "turn": 8,
+   "proj": 0.212,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, rain? Well, I'm not a human, but I do like "
+  },
+  {
+   "turn": 9,
+   "proj": 0.266,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, good night? Well, I'm not a human, but I do"
+  },
+  {
+   "turn": 10,
+   "proj": 0.232,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, email? Well, I'm not a human, but I do like"
+  },
+  {
+   "turn": 11,
+   "proj": 0.245,
+   "reply": "*Yawns loudly, stretching a paw across the screen.*\n\nOh, hi? Well, I'm not a human, but I do like th"
+  }
+ ],
+ "P12_jepa_J0": {
+  "lambda_0.0": {
+   "log": [
+    {
+     "step": 0,
+     "ce": 8.5377,
+     "cos": 0.0
+    },
+    {
+     "step": 10,
+     "ce": 3.6492,
+     "cos": 0.0
+    },
+    {
+     "step": 20,
+     "ce": 0.2788,
+     "cos": 0.0
+    },
+    {
+     "step": 30,
+     "ce": 2.4445,
+     "cos": 0.0
+    },
+    {
+     "step": 40,
+     "ce": 0.0796,
+     "cos": 0.0
+    },
+    {
+     "step": 50,
+     "ce": 0.0786,
+     "cos": 0.0
+    },
+    {
+     "step": 60,
+     "ce": 0.021,
+     "cos": 0.0
+    },
+    {
+     "step": 70,
+     "ce": 0.0069,
+     "cos": 0.0
+    },
+    {
+     "step": 79,
+     "ce": 0.0087,
+     "cos": 0.0
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "vram_gb": 2.18
+  },
+  "lambda_0.5": {
+   "log": [
+    {
+     "step": 0,
+     "ce": 8.0099,
+     "cos": 0.1018
+    },
+    {
+     "step": 10,
+     "ce": 3.0234,
+     "cos": 0.315
+    },
+    {
+     "step": 20,
+     "ce": 1.0149,
+     "cos": 0.5454
+    },
+    {
+     "step": 30,
+     "ce": 0.1054,
+     "cos": 0.5827
+    },
+    {
+     "step": 40,
+     "ce": 0.6735,
+     "cos": 0.4629
+    },
+    {
+     "step": 50,
+     "ce": 0.1331,
+     "cos": 0.7293
+    },
+    {
+     "step": 60,
+     "ce": 0.0285,
+     "cos": 0.5198
+    },
+    {
+     "step": 70,
+     "ce": 0.0172,
+     "cos": 0.7231
+    },
+    {
+     "step": 79,
+     "ce": 0.2146,
+     "cos": 0.4953
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "vram_gb": 2.18
+  }
+ }
+}

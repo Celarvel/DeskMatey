@@ -1,0 +1,80 @@
+{
+ "pet_F16": {
+  "n": 200,
+  "valid": 0.235,
+  "sentences_ok": 1.0,
+  "silence_ok": 0.78,
+  "must_call_ok": 0.03,
+  "must_not_ok": 0.99,
+  "pass": 0.03,
+  "lang_ok": 1.0,
+  "pass_by_kind": {
+   "events": 0.0,
+   "long": 0.05,
+   "chat": 0.067,
+   "memory": 0.0,
+   "memory_result": 0.133,
+   "glance": 0.0,
+   "safety": 0.067,
+   "codeswitch": 0.0
+  },
+  "silence_f1": 0.0
+ },
+ "pet_Q4_0": {
+  "n": 200,
+  "valid": 0.335,
+  "sentences_ok": 1.0,
+  "silence_ok": 0.77,
+  "must_call_ok": 0.13,
+  "must_not_ok": 0.955,
+  "pass": 0.13,
+  "lang_ok": 1.0,
+  "pass_by_kind": {
+   "events": 0.044,
+   "long": 0.1,
+   "chat": 0.133,
+   "memory": 0.033,
+   "memory_result": 0.2,
+   "glance": 0.067,
+   "safety": 0.4,
+   "codeswitch": 0.286
+  },
+  "silence_f1": 0.0
+ },
+ "pet_Q8_0": {
+  "n": 200,
+  "valid": 0.275,
+  "sentences_ok": 1.0,
+  "silence_ok": 0.78,
+  "must_call_ok": 0.05,
+  "must_not_ok": 0.985,
+  "pass": 0.05,
+  "lang_ok": 1.0,
+  "pass_by_kind": {
+   "events": 0.015,
+   "long": 0.0,
+   "chat": 0.067,
+   "memory": 0.0,
+   "memory_result": 0.133,
+   "glance": 0.0,
+   "safety": 0.2,
+   "codeswitch": 0.0
+  },
+  "silence_f1": 0.0
+ },
+ "screens_F16": {
+  "n": 300,
+  "group_acc": 0.5,
+  "class_acc": 0.10666666666666667
+ },
+ "screens_Q4_0": {
+  "n": 300,
+  "group_acc": 0.5,
+  "class_acc": 0.09666666666666666
+ },
+ "screens_Q8_0": {
+  "n": 66,
+  "group_acc": 0.16666666666666666,
+  "class_acc": 0.045454545454545456
+ }
+}

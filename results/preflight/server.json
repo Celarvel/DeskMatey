@@ -1,0 +1,126 @@
+{
+ "P3_append_only": {
+  "rows": [
+   {
+    "turn": 0,
+    "prompt_n": 20034,
+    "prompt_ms": 67115,
+    "rss_mb": 1499
+   },
+   {
+    "turn": 1,
+    "prompt_n": 19,
+    "prompt_ms": 1860,
+    "rss_mb": 1518
+   },
+   {
+    "turn": 2,
+    "prompt_n": 19,
+    "prompt_ms": 234,
+    "rss_mb": 1523
+   },
+   {
+    "turn": 3,
+    "prompt_n": 19,
+    "prompt_ms": 237,
+    "rss_mb": 1523
+   },
+   {
+    "turn": 4,
+    "prompt_n": 19,
+    "prompt_ms": 267,
+    "rss_mb": 1523
+   },
+   {
+    "turn": 5,
+    "prompt_n": 19,
+    "prompt_ms": 198,
+    "rss_mb": 1523
+   },
+   {
+    "turn": 6,
+    "prompt_n": 19,
+    "prompt_ms": 200,
+    "rss_mb": 1523
+   },
+   {
+    "turn": 7,
+    "prompt_n": 19,
+    "prompt_ms": 509,
+    "rss_mb": 1523
+   }
+  ],
+  "pass": true
+ },
+ "P6_recall": {
+  "f16": {
+   "recall": "10/10"
+  },
+  "q8_0": {
+   "recall": "10/10"
+  },
+  "q4_0": {
+   "recall": "10/10"
+  }
+ },
+ "P2_memory_devpc_proxy": {
+  "text_only": {
+   "peak_rss_mb": 1108,
+   "pass_lt_1gb": false
+  },
+  "mmproj": {
+   "peak_rss_mb": 1391,
+   "pass_lt_1gb": false
+  }
+ },
+ "P4_mtp_cpu_t4": {
+  "draft_0": {
+   "tok_s": 82.66,
+   "prompt_tok_s": 412.9,
+   "draft_n": null,
+   "draft_accepted": null,
+   "same_as_no_mtp": true
+  },
+  "draft_1": {
+   "tok_s": 63.81,
+   "prompt_tok_s": 375.1,
+   "draft_n": 54,
+   "draft_accepted": 26,
+   "same_as_no_mtp": true
+  },
+  "draft_2": {
+   "tok_s": 54.72,
+   "prompt_tok_s": 372.7,
+   "draft_n": 94,
+   "draft_accepted": 32,
+   "same_as_no_mtp": true
+  },
+  "draft_3": {
+   "tok_s": 50.16,
+   "prompt_tok_s": 367.7,
+   "draft_n": 138,
+   "draft_accepted": 33,
+   "same_as_no_mtp": true
+  }
+ },
+ "P5_image_encode_cpu_t4": {
+  "112": {
+   "encode_ms": null,
+   "tokens": null,
+   "rc": 0,
+   "log_tail": "ant\n\n0.02.052.013 I main: loading model: J:/Agent/projects/deskmatey-preflight/models/gguf-mtp/Qwen3.5-0.8B-Q4_0.gguf\n0.02.052.032 W WARN: This is an experimental CLI for testing multimodal capability.\n0.02.052.032 W       For normal use cases, please use the standard llama-cli\n0.02.081.158 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)\n0.02.348.782 I mtmd batch encoding done in 267 ms\n"
+  },
+  "448": {
+   "encode_ms": null,
+   "tokens": null,
+   "rc": 0,
+   "log_tail": "nt\n\n0.02.120.674 I main: loading model: J:/Agent/projects/deskmatey-preflight/models/gguf-mtp/Qwen3.5-0.8B-Q4_0.gguf\n0.02.120.692 W WARN: This is an experimental CLI for testing multimodal capability.\n0.02.120.692 W       For normal use cases, please use the standard llama-cli\n0.02.154.247 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)\n0.03.591.013 I mtmd batch encoding done in 1437 ms\n"
+  },
+  "1024": {
+   "encode_ms": null,
+   "tokens": null,
+   "rc": 0,
+   "log_tail": "nt\n\n0.01.860.551 I main: loading model: J:/Agent/projects/deskmatey-preflight/models/gguf-mtp/Qwen3.5-0.8B-Q4_0.gguf\n0.01.860.565 W WARN: This is an experimental CLI for testing multimodal capability.\n0.01.860.566 W       For normal use cases, please use the standard llama-cli\n0.01.898.672 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)\n0.06.350.152 I mtmd batch encoding done in 4452 ms\n"
+  }
+ }
+}

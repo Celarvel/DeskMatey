@@ -1,0 +1,27 @@
+0.01.025.697 W model has unused tensor blk.24.attn_norm.weight (size = 4096 bytes) -- ignoring
+0.01.025.707 W model has unused tensor blk.24.post_attention_norm.weight (size = 4096 bytes) -- ignoring
+0.01.025.723 W model has unused tensor blk.24.attn_q.weight (size = 8388608 bytes) -- ignoring
+0.01.025.732 W model has unused tensor blk.24.attn_k.weight (size = 1048576 bytes) -- ignoring
+0.01.025.742 W model has unused tensor blk.24.attn_v.weight (size = 1048576 bytes) -- ignoring
+0.01.025.760 W model has unused tensor blk.24.attn_output.weight (size = 4194304 bytes) -- ignoring
+0.01.025.769 W model has unused tensor blk.24.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.01.025.773 W model has unused tensor blk.24.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.01.025.776 W model has unused tensor blk.24.ffn_gate.weight (size = 7340032 bytes) -- ignoring
+0.01.025.786 W model has unused tensor blk.24.ffn_down.weight (size = 7340032 bytes) -- ignoring
+0.01.025.796 W model has unused tensor blk.24.ffn_up.weight (size = 7340032 bytes) -- ignoring
+0.01.025.807 W model has unused tensor blk.24.nextn.eh_proj.weight (size = 4194304 bytes) -- ignoring
+0.01.025.819 W model has unused tensor blk.24.nextn.enorm.weight (size = 4096 bytes) -- ignoring
+0.01.025.823 W model has unused tensor blk.24.nextn.hnorm.weight (size = 4096 bytes) -- ignoring
+0.01.025.843 W model has unused tensor blk.24.nextn.shared_head_norm.weight (size = 4096 bytes) -- ignoring
+0.02.284.205 I cmn          init: llama threadpool init, n_threads = 8
+0.02.432.748 I 
+0.02.432.788 I system_info: n_threads = 8 (n_threads_batch = 8) / 20 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.02.433.023 I perplexity: saving all logits to K:/cache/deskmatey/kld/base_multi_2048.kld
+0.02.433.029 I perplexity: tokenizing the input ..
+0.02.449.700 I perplexity: tokenization took 16.663 ms
+0.02.449.715 I perplexity: calculating perplexity over 8 chunks, n_ctx=2048, batch_size=2048, n_seq=1
+0.10.036.543 I perplexity: 7.32 seconds per pass - ETA 0.97 minutes
+[1]55.6794,[2]61.7015,[3]57.2855,[4]53.5669,[5]50.0973,[6]46.5804,[7]40.4640,[8]36.5134,
+1.05.476.546 I Final estimate: PPL = 36.5134 +/- 1.32949
+
+GOVERNOR {"util_avg": 70.25468749999997, "util_max": 118.1, "duty_avg": 0.3749973268609772, "vram_max_mb": 834.109375, "seconds": 64}
