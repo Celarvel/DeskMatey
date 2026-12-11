@@ -1,0 +1,22 @@
+# Local only, not published
+Project_Note.md
+graphify-out/
+
+# Data, checkpoints and model files
+data/*
+!data/SOURCES.md
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.onnx
+outputs/
+checkpoints/
+unsloth_compiled_cache/
+
+# Python
+__pycache__/
+.venv/
+*.egg-info/
+
+.env*
