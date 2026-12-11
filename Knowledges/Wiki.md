@@ -5,3 +5,4 @@
 - **Qwen4 / Qwen3.5 tokenizer**: same 248,320-id vocabulary, so per-token distillation works; chat templates differ, so score in the student's template. Details in `docs\research-preflight.md` section 2.
 - **Qwen3.5 in llama.cpp**: hybrid model reuses a prefix only through context checkpoints (~19 MiB each), and any edit to earlier prompt text forces a full re-read. Cap `--ctx-checkpoints` and `--cache-ram` to stay under 1 GB.
 - **Colab Pro+ (RTX PRO 6000, H100)**: 600 CU/month expiring after 90 days, background execution up to 24 h; a runtime bills while idle until `runtime.unassign()`. Users measured 8.7-10 CU/h on the RTX PRO 6000 in 2026.
+- **Local Qwen4 teacher**: abliterated IQ3_XXS on the RTX 3050 via `http://127.0.0.1:8080/v1`, one slot, ~20 tok/s, logprobs only for generated tokens. Pipeline development only; GPU sharing rules in `docs\research-preflight.md` section 4.
