@@ -10,7 +10,7 @@ Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives 
 5. Output contract (tools and actions)
 6. Languages
 7. Synthetic dataset
-8. Distillation and fine-tuning (8.1 JEPA research track, 8.2 multi-token prediction)
+8. Distillation and fine-tuning (8.1 JEPA research track, 8.2 multi-token prediction, 8.3 on-policy distillation, 8.4 quantization-aware training, 8.5 persona vectors)
 9. Export and runtime
 10. Gates
 11. Compute and budget
@@ -59,8 +59,13 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 | Weights licence: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time (Q4) |
 | 2026-12-11 | Runtime gates run on the Optiplex: i5-7500, HD 630, no NPU (answers Q5) |
 | 2026-12-11 | Budget cap 600 CU, US$60 (answers Q6) |
+| 2026-12-11 | Budget cap raised to 800 CU, US$80, to fit the added techniques (sections 8.1-8.5) with headroom |
 | 2026-12-11 | Add a JEPA research track: our own experiments on an embedding-prediction loss next to the token loss, starting with stage V. It ships only if it beats the plain run on the gates (section 8.1) |
 | 2026-12-11 | Keep and train Qwen3.5's built-in multi-token prediction (MTP) head, and use it for speculative decoding in llama.cpp (section 8.2) |
+| 2026-12-11 | Add on-policy distillation as stage D: the student writes, the teacher scores each token (section 8.3) |
+| 2026-12-11 | Quantization-aware training for the Q4_0 export (section 8.4) |
+| 2026-12-11 | Persona vectors: a drift gate, and `set_mood` driving runtime control vectors if they survive quantization (section 8.5) |
+| 2026-12-11 | Runtime caches the vision encoder output per BetterRecall capture and prunes visual tokens of older images (section 9) |
 
 ## 3. Models
 
@@ -223,6 +228,7 @@ From each card the generator makes 2-3 training turns: the card itself, short qu
 - **Stage V, screen understanding (first).** SFT on the 7.3 set with `finetune_vision_layers=True`: LoRA on the vision tower and merger as well as the language layers, plus 10% general image-caption replay so photos are not forgotten. Stage A then starts from the stage V checkpoint and keeps 20% of the stage V set mixed in.
 - **Stage A, sequence-level distillation (always).** SFT on the teacher's final answers with Unsloth `FastVisionModel`, bf16, response-only loss. LoRA rank 64 on language attention and MLP layers plus the vision-language merger; the vision tower keeps its stage V weights. Compare against a full fine-tune of the language layers in run 2 (0.8B is cheap enough).
 - **Stage B, logit distillation (only if the tokenizers match).** KL on the teacher's top-k logits for the same samples, mixed with the SFT loss.
+- **Stage D, on-policy distillation (8.3).** After A (and B), before C.
 - **Stage C, preference tuning (optional).** DPO or ORPO on pairs the judge produced: short over verbose, silent over a needless interruption, in character over generic assistant tone.
 - **Thinking.** Train with the chat template's thinking disabled. Unsloth's guidance to keep 75% reasoning samples applies when reasoning must survive; here it is meant to go [verified source, design choice].
 - **Against forgetting.** The replay share (7.2), a low learning rate, and WiSE-FT blending with the base checkpoint picked on the gates. The OCR fine-tune showed blending recovers lost general skill cheaply.
@@ -278,6 +284,33 @@ Qwen3.5-0.8B has a built-in MTP head that drafts one extra token, and llama.cpp 
 - **Export:** the GGUF must keep the MTP layer (as `unsloth/Qwen3.5-0.8B-MTP-GGUF` does); check the converter output for the MTP tensors.
 - **Gate:** draft acceptance on the eval set at least the base model's MTP acceptance on its own outputs, and tokens/s on the Optiplex at least 1.2x without MTP; memory still < 1 GB (section 10).
 
+### 8.3 On-policy distillation (OPD, stage D)
+
+Stages A and B train on the teacher's text, so the student never practises recovering from its *own* mistakes, which is where small models drift over long chats. In OPD the student writes replies to fresh prompts and the teacher scores every token of them; the per-token reverse KL is the training signal [verified]. Thinking Machines report reaching RL-level results with about 1/10 of the compute (MiniLLM is the original method).
+
+- **Prompts:** ~20k unseen scenarios from the 7.2 generators, weighted to multi-turn chats, long noisy contexts, silence decisions and tool calls; all languages in the same proportions as 7.2.
+- **Teacher cost:** the teacher only *reads* (prefill), it does not write, so it is much cheaper than generation [design].
+- **Tokenizer:** per-token scoring needs the same vocabulary (phase 0 check). If they differ, fall back to sequence-level scores from the judge (an RL reward), which is weaker.
+- **Known failure:** reverse KL can keep falling while replies get short, repetitive or empty, and it lowers output variety. Guard: keep 20% SFT samples in the batch, watch length and distinct-n per checkpoint, stop on any drop; optionally the hybrid forward+reverse KL variants from 2026 papers.
+- **Schedule:** runs while the teacher is still loaded (section 11), so the teacher is not downloaded twice.
+- **Adopt** if D beats A(+B) on silence F1, persona score at 32K and noise resilience, with no gate worse by more than 1 point.
+
+### 8.4 Quantization-aware training (QAT)
+
+The shipped model is Q4 on an old CPU, so every point lost to quantization is lost persona and screen quality. QAT simulates the 4-bit weights during training so the model learns around the rounding; Unsloth supports it through TorchAO and reports recovering up to 70% of the quantization loss [verified].
+
+- Applies to the **last** training run only (after C, before WiSE-FT is fixed), targeting `Q4_0`; `Q4_K_M` is exported from the same checkpoint and compared.
+- **Check [unconfirmed]:** that Unsloth QAT works on Qwen3.5's hybrid DeltaNet layers, the vision merger and the MTP head (phase 0); a third-party Qwen3.5-4B QAT GGUF exists, which suggests it does.
+- **Gate:** every model gate measured on the GGUF, not the checkpoint; QAT `Q4_0` must be at least as good as plain `Q4_K_M`, or we ship `Q4_K_M`.
+
+### 8.5 Persona vectors
+
+A persona vector is a direction in the model's activations that matches a trait (Anthropic's Persona Vectors; Persona-Algebra combines several) [verified]. Three uses, in order of risk:
+
+1. **Drift gate (sure to help).** Extract vectors for "in character", "generic assistant", "sycophantic" from the final model; project hidden states over 32K-token evals and flag samples where the persona projection fades. Adds a gate (section 10) and a cheap way to find drifting scenarios for stage D prompts.
+2. **Preventative steering during fine-tuning (research).** Add the unwanted-trait vector during training so the model does not move toward it (the paper's "immunizing" result). Tested like JEPA: paired runs, adopt on the gates.
+3. **Runtime mood control (product idea).** `set_mood` also loads a llama.cpp control vector (`--control-vector-scaled`) for that mood, so mood shifts the pet's tone with no prompt tokens. **[unconfirmed]:** that llama.cpp control vectors work on the qwen35 hybrid architecture and survive Q4; checked in phase 4. If not, mood stays a prompt field as in section 5.
+
 ## 9. Export and runtime
 
 - Merge LoRA, keep the MTP layer, export GGUF `Q4_K_M` and `Q4_0` for the language model plus an `f16` vision projector (`mmproj`). Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
@@ -286,6 +319,9 @@ Qwen3.5-0.8B has a built-in MTP head that drafts one extra token, and llama.cpp 
   1. character card and rules (static);
   2. rolling event log and chat (append-only, trimmed from the oldest end in large blocks, so a trim costs one re-prefill);
   3. BetterRecall results and the newest event, always last.
+- **Vision encoder cache.** The `mmproj` output of each BetterRecall capture is cached by capture id and detail, so an image that comes back in the rolling log is never encoded twice (the 2026 GUI-agent pruning study found re-encoding the main waste).
+- **Visual token pruning [design, phase 4].** The newest image keeps all tokens; older images keep a shrinking share (down to 10-30% of tokens, the budgets the study tested on Qwen3-VL-2B), or are replaced by their screen card text. Needs work in the llama.cpp host; adopt only if the "absent details" and screen-state gates hold.
+- **Control vectors** per mood if 8.5 use 3 passes.
 
 ## 10. Gates
 
@@ -310,6 +346,10 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Runtime memory, Q4_K_M + MTP layer + mmproj + 32K q4_0 KV | < 1 GB resident |
 | MTP draft acceptance, eval set | ≥ base model's own acceptance [design] |
 | MTP speedup, Optiplex text turn | ≥ 1.2x tokens/s vs MTP off [design] |
+| Persona projection over a 32K chat (8.5) | no eval chat falls below the base model's in-character level [design] |
+| Reply length and variety after stage D | mean length and distinct-2 within 10% of stage A [design] |
+| Quantized model (QAT `Q4_0` or `Q4_K_M`) | every model gate above passes on the GGUF itself |
+| Latency, repeated thumbnail (cache hit) | no re-encode; first token as for a text turn [design] |
 | Latency, Optiplex CPU, cached prefix, text turn | first token < 300 ms; at least 15 tokens/s [design] |
 | Latency, Optiplex, one `low` thumbnail (112 tokens) | image in to first token < 2 s [design] |
 | Latency, Optiplex, one `high` thumbnail (448 tokens) | image in to first token < 6 s; also measured with llama.cpp Vulkan on the HD 630 [design] |
@@ -339,7 +379,8 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 2. **Screen labeling first**: it is short and unblocks stage V.
 3. **Pet generation and judging stream together** on the same vLLM server. vLLM also saves the teacher's top-20 token probabilities, which stage B needs if the tokenizers match, so the teacher never runs twice.
 4. **Student training in the remaining ~20 GB while the teacher generates**: stage V on the finished screen set, then an early stage A on the first 30% of pet data to catch data and hyperparameter problems while generation continues. Generation is memory-bound and training compute-bound, so they slow each other less than two jobs of one kind [design, measured in the pilot].
-5. **Teacher off.** Final runs A (LoRA), A' (full) and C (preference) train side by side; each needs under 20 GB. Then B, WiSE-FT, gates, GGUF export, `runtime.unassign()`.
+5. **Teacher stays on for stage D.** Final runs A (LoRA) and A' (full) train side by side; the better one, plus B if earned, goes into stage D (8.3) with the teacher scoring the student's own replies.
+6. **Teacher off.** C (preference), the last run with QAT (8.4) and the MTP loss, WiSE-FT, persona vectors (8.5), gates on the GGUF, export, `runtime.unassign()`.
 
 Colab sessions end after at most 24 h, so the plan runs as 2-3 sessions with every step resumable.
 
@@ -351,7 +392,9 @@ Colab sessions end after at most 24 h, so the plan runs as 2-3 sessions with eve
 **In parallel on the local PC** (free): the own-capture sessions, data preparation and uploads, student dev runs on the RTX 3050, and GGUF tests of each checkpoint Colab produces.
 
 - **JEPA research (8.1):** at most 40 CU of Colab, inside the cap; J0-J3 run locally. The MTP loss adds little compute (one small layer).
-- **Cap: 600 CU (US$60)** (decided 2026-12-11). If the pilot projects generation above 300 CU, cut cost before the full run: teacher thinking `low` instead of `high`, shorter long-context samples, or a smaller mix.
+- **Stage D (8.3):** about 3-5 h with the teacher on, ~40-65 CU [design]. QAT adds ~20% to the last run. Persona vector extraction runs locally.
+- **Total with the new work:** overlapped ~300-625 CU, which leaves ~175 CU of headroom under the cap for reruns and failed sessions. If the pilot projects above 760 CU, drop in this order: J4-J5, stage B, the A' full run, then shrink stage D prompts to 10k.
+- **Cap: 800 CU (US$80)** (raised from 600 on 2026-12-11). If the pilot projects generation above 400 CU, cut cost before the full run: teacher thinking `low` instead of `high`, shorter long-context samples, or a smaller mix.
 - **Disk:** the teacher download (FP8, ~60 GB), the dataset and checkpoints go to the Colab local disk; anything that must outlive the runtime goes to Google Drive.
 
 **Colab rules** (lessons from BetterRecall's fine-tune, `E:\BetterRecall\docs\model-finetune-version1.md` section 13):
@@ -364,11 +407,11 @@ Colab sessions end after at most 24 h, so the plan runs as 2-3 sessions with eve
 
 | Phase | Work | Done when |
 |---|---|---|
-| 0 | Repo, plan, tokenizer check, MTP weights survive Unsloth load and GGUF export, sprite and tool enums | this doc approved; open questions answered |
+| 0 | Repo, plan, tokenizer check, MTP weights survive Unsloth load and GGUF export, Unsloth QAT on Qwen3.5, sprite and tool enums | this doc approved; open questions answered |
 | 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, screen taxonomy and capture script, base-model screen baseline, pilot through teacher and judge | pilot passes manual review; throughput measured |
 | 2 | Own-capture sessions (local), screen labeling, full pet generation, dedupe, judge, eval-set freeze | ~60k screens and ~80k pet samples, sources file complete |
-| 3 | Stage V, runs A (LoRA) and A' (full), optional B and C, WiSE-FT, all with the MTP loss; JEPA experiments J0-J3 locally from phase 1, J4-J5 if earned; overlaps phase 2 | best run passes the model gates |
-| 4 | GGUF export, KV quant, memory and latency on the Optiplex | runtime gates pass |
+| 3 | Stage V, runs A (LoRA) and A' (full), optional B, stage D (OPD), optional C, last run with QAT, WiSE-FT, all with the MTP loss; persona vectors extracted; JEPA experiments J0-J3 locally from phase 1, J4-J5 if earned; overlaps phase 2 | best run passes the model gates |
+| 4 | GGUF export, KV quant, memory and latency on the Optiplex, control vectors on qwen35, vision cache and token pruning | runtime gates pass |
 | 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
 | 6 | Model card, user approval, Hugging Face upload | published |
 
@@ -379,7 +422,7 @@ Colab sessions end after at most 24 h, so the plan runs as 2-3 sessions with eve
 - **Q3.** ~~Screen glances~~ Answered 2026-12-11: the pet takes its own desktop glances as text, no image; images come only from BetterRecall.
 - **Q4.** ~~Repo licence~~ Answered 2026-12-11: AGPL-3.0. Weights: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time.
 - **Q5.** ~~Reference PC~~ Answered 2026-12-11: the Optiplex (i5-7500, HD 630).
-- **Q6.** ~~GPU and budget~~ Answered 2026-12-11: Colab RTX PRO 6000, cap 600 CU (US$60).
+- **Q6.** ~~GPU and budget~~ Answered 2026-12-11: Colab RTX PRO 6000, cap 800 CU (US$80), raised from 600 the same day.
 - **Q7.** ~~Own captures~~ Answered 2026-12-11: approved (clean test account, training only, never published).
 - **Q8.** ~~Thumbnail widths~~ Answered 2026-12-11: 448 (low) and 896 (high); fine text comes from BetterRecall's OCR, not from the pixels.
 
@@ -395,3 +438,7 @@ Still open: the model name (Q2) and the weights licence (Q4), both needed only a
 - Earlier Celarvel fine-tune record (process lessons, licence rules, rental option): `E:\BetterRecall\docs\model-finetune-version1.md`
 - JEPA: [LLM-JEPA, arXiv 2509.14252](https://arxiv.org/abs/2509.14252) and [code](https://github.com/rbalestr-lab/llm-jepa); 109M good-view text JEPA, arXiv 2610.39302, reported by [36kr](https://eu.36kr.com/en/p/4052080077427593) and [FourWeekMBA](https://fourweekmba.com/ai-lecun-paper-109m-model-out-aligns-72b-qwen-660x-its-size/); follow-up [Semantic Tube Prediction, arXiv 2602.22617](https://arxiv.org/pdf/2602.22617)
 - Qwen3.5 MTP head and llama.cpp `draft-mtp`: [xllama issue 955](https://github.com/gianlucamazza/xllama/issues/955), [eullm PR 655](https://github.com/eullm/eullm/pull/655), [MTP in llama.cpp guide](https://johnpaulwile.substack.com/p/multi-token-prediction-mtp-in-llamacpp)
+- On-policy distillation: [Thinking Machines write-up (alphaXiv)](https://www.alphaxiv.org/abs/2605.on-policy-distillation), [MiniLLM](https://arxiv.org/pdf/2306.08543), [Divergence controls entropy](https://arxiv.org/pdf/2610.03529), [paper list](https://github.com/chrisliu298/awesome-on-policy-distillation)
+- QAT: [Unsloth QAT](https://unsloth.ai/docs/blog/quantization-aware-training-qat), [Unsloth Dynamic 3.0 GGUFs](https://unsloth.ai/docs/basics/dynamic-3.0-ggufs)
+- Persona vectors: [Persona Vectors, NeurIPS 2026](https://neurips.cc/virtual/2026/loc/atlanta/poster/152713), [Persona-Algebra](https://arxiv.org/pdf/2602.15669), [PersonaSteer](https://aclanthology.org/2026.findings-emnlp.1270.pdf), [persona consistency in small LMs](https://dl.acm.org/doi/10.1145/3774935.3806173)
+- Visual token pruning and ViT caching for screenshots: [Where and How to Prune, arXiv 2603.26041](https://arxiv.org/html/2603.26041), [token compression survey](https://github.com/yaolinli/MLLM-Token-Compression)
