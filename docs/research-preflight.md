@@ -32,7 +32,7 @@ Written 2026-12-11. Companion to `docs/model-finetune-plan.md`, which carries th
 | Persona vectors | drift gate + runtime mood vectors | **drift monitor only** for version 1; control vectors are startup-only and break prompt caching |
 | Vision cache, pruning | custom cache + pruning | llama.cpp already reuses an image in a cached prefix; no pruning API exists, so only downscaling |
 | Vulkan on HD 630 | measured as an option | **CPU only**: device-lost reports, MTP gives garbage on Vulkan |
-| Colab | 13 CU/h, 800 CU | **Pro+ for one month + pay-as-you-go, cap 1,000 CU** (approved); RTX PRO 6000 confirmed on the account; H100 also available; background execution up to 24 h; users measure 8.7-10 CU/h on the RTX PRO 6000 |
+| Colab | 13 CU/h, 800 CU | **Pro+ for one month + pay-as-you-go, cap 1,000 CU** (approved); RTX PRO 6000 only (no H100, decided 2026-12-12); background execution up to 24 h; users measure 8.7-10 CU/h on the RTX PRO 6000 |
 | Languages | all ~200 with quality | realistic: **good in ~30-50, usable language match in the tail** |
 
 ## 2. Verified facts that unblock the plan
@@ -125,7 +125,7 @@ All free except P10 (API, a few dollars) and P11 (the first Colab hour). Each ha
 | P10 | dev PC + API | Teacher pilot through an API that serves Qwen4-35B-A3B (provider terms checked; **not** Alibaba Model Studio, whose terms forbid training competing models): persona cards, 50 samples per tier-A language, judge prompts, screen cards on 50 images | prompts frozen, language drop list, sample length known; costs a few dollars, not Colab hours |
 | P11 | dev PC, RTX 3050 | OPD loop with Qwen3.5-2B or 4B as stand-in teacher; length, EOS and repetition logging; token alignment between template, tokenizer and scorer | loop runs 50 steps without collapse |
 | P12 | dev PC | JEPA (STP, then LLM-JEPA) and persona-vector extraction on the stock model, at small scale | JEPA stays or goes; vector separates persona from assistant (AUROC > 0.8) |
-| P13 | Colab, 1.5-3 h | Smoke test on the RTX PRO 6000 **and** the H100: real CU/h, teacher tokens per CU on the same prompt set (pick the runtime for generation and OPD), RAM >= 64 GB (n-gram offload), disk, vLLM nightly + FP8 teacher starts, no missing MoE-kernel warning, `--moe-backend triton` benchmark, `prompt_logprobs` memory, two environments (vLLM, Unsloth) side by side, Xet download speed | go / no-go for the paid run |
+| P13 | Colab, 1.5-3 h | Smoke test on the RTX PRO 6000 only, run by the "AI Model Training" session (plan sent 2026-12-12; hard stop 35 CU or 3 h): real CU/h, teacher tokens per CU at 16/32/64 streams, Drive write check, RAM >= 64 GB (n-gram offload), disk, vLLM nightly + FP8 teacher starts, no missing MoE-kernel warning, `--moe-backend triton` benchmark, `prompt_logprobs` memory, two environments (vLLM, Unsloth) side by side, Xet download speed | go / no-go for the paid run |
 
 **Local teacher for P10 and P11** (facts from the Local LLM stack session, `E:\Local LLM`, 2026-12-11):
 - Qwen4-35B-A3B, abliterated (layers 8-33), IQ3_XXS 3.25 bpw, n-gram shard IQ4_NL, BF16 mmproj on CPU; llama.cpp b12977 on the RTX 3050. OpenAI API at `http://127.0.0.1:8080/v1` (model name `occamy-1.0-fit-quality`); native `/completion` takes a templated string or token ids with no chat template applied; `/tokenize` and `/apply-template` help build them. Thinking is off by default.
@@ -189,8 +189,8 @@ Co-locating training with generation steals vLLM's KV cache and slows both; the 
 
 - Within the **1,000 CU cap** (Pro+ 600 + up to 400 pay-as-you-go, approved 2026-12-11) with room for a full rerun of A and D.
 - Pro+ starts the 90-day CU clock: the pre-flight has to finish early in that window. Pay-as-you-go CU are bought only when the projection needs them.
-- **H100 vs RTX PRO 6000:** decode is bandwidth-bound and the H100 has about twice the bandwidth, with more mature FP8 MoE kernels in vLLM [judgment]; its CU/h is unpublished. P13 measures tokens per CU on both.
-- **Fallbacks if neither runtime can be assigned:** Vast.ai RTX PRO 6000 (~US$0.80-1.44/h) for the whole run; or the API for generation (~US$20-40 for 40-60M output tokens at OpenRouter list prices, provider terms checked) with a rented GPU only for training and OPD, since OPD needs teacher logprobs that APIs do not reliably give.
+- **RTX PRO 6000 only:** no H100 (decided 2026-12-12). Measured on the second Colab account in BetterRecall's runs: ~12.35 CU/h, so 13 CU/h stays the planning figure.
+- **Fallbacks if no G4 can be assigned:** Vast.ai RTX PRO 6000 (~US$0.80-1.44/h) for the whole run; or the API for generation (~US$20-40 for 40-60M output tokens at OpenRouter list prices, provider terms checked) with a rented GPU only for training and OPD, since OPD needs teacher logprobs that APIs do not reliably give.
 
 ## 7. What to expect from version 1
 

@@ -72,6 +72,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 | Train on every language Qwen3.5 supports, where the teacher's output passes the quality check (answers Q1, section 6) |
 | 2026-12-11 | Model name decided later (Q2) |
 | 2026-12-11 | Weights licence: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time (Q4) |
+| 2026-12-12 | Weights licence: **AGPL-3.0**, the same as the repo (answers Q4). The Qwen base stays Apache 2.0; its licence and notice ship with the weights |
 | 2026-12-11 | Runtime gates run on the Optiplex: i5-7500, HD 630, no NPU (answers Q5) |
 | 2026-12-11 | Budget cap 600 CU, US$60 (answers Q6) |
 | 2026-12-11 | Budget cap raised to 800 CU, US$80, to fit the added techniques (sections 8.1-8.5) with headroom |
@@ -86,6 +87,10 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-12 | V1 students: **Qwen3.5-0.8B, 2B and 4B**, trained in that order on the same teacher data (section 1.1). Qwen only: Gemma 4 has no sub-1B vision model and its tokenizer does not match the teacher, which would lose stage D |
 | 2026-12-12 | V2: Qwen3.5 9B and up, for a Live2D / Live3D character and long-term chat, with a stronger teacher and its own budget (Q11) |
 | 2026-12-12 | Audio is V2 only: a whisper.cpp transcription pipeline first; native audio (Whisper encoder plus a trained projector into Qwen) as a research track (section 8.6). Grafting Gemma's audio encoder is rejected: it needs the same projector training and has no llama.cpp support |
+| 2026-12-12 | Persona drift fix (pre-flight P12: the base model loses about half its persona projection by turn 4): long-chat data trained on every turn, stage D rollouts from mid-chat, a short persona reminder rebuilt at the bottom of every prompt, trimming that drops off-character replies first, and a 40-turn drift gate (sections 7.2, 8.3, 9, 10) |
+| 2026-12-12 | Tone (section 7.5): humorous, action-based reactions ("Damn." then "Well, that's a pain in the ass."); censoring lowered to mild swearing and gamer slang, chosen by context (clean for academic, work, calls); multi-turn chat with `say` only, no extra actions |
+| 2026-12-12 | Release hold: no model weights leave private storage until the DeskMatey app (Rust) is done, polished and released, so other AI-companion projects cannot ship our model first. Then every build is released publicly and free; any project may use it under AGPL-3.0 (section 12.1) |
+| 2026-12-12 | No H100: every Colab run uses the RTX PRO 6000 (G4) only. All model training and testing on Colab or external hosts runs in the "AI Model Training" session; this repo's session keeps the plan and docs and records the results |
 | 2026-12-12 | Languages: V1 and V2 train **tier A only**; tier B is planned with no ETA (section 6) |
 | 2026-12-12 | The 1.25 GB memory gate applies to the 0.8B only. 2B and 4B have no memory gate; their memory and speed are measured and published per build |
 | 2026-12-11 | Ship three GGUF builds from one checkpoint: Q4 (default; for the 0.8B under 1.25 GB with the app), Q8_0 (opt-in quality build, under 1.5 GB) and F16 (reference for evals and source for community quants) (section 9). TurboQuant weight types stay out: fork only, no 0.8B results |
@@ -98,7 +103,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | Students (V1) | `Qwen/Qwen3.5-0.8B`, `Qwen/Qwen3.5-2B`, `Qwen/Qwen3.5-4B` | Apache 2.0 | Causal LM with a vision encoder; hybrid Gated DeltaNet and attention layers; 201 languages [verified] |
 | Teacher | `Qwen/Qwen4-35B-A3B` (and `-FP8`) | Apache 2.0 | MoE, 3B active; text, image and video input; 1M-token context; thinking modes off/low/high/xhigh [verified] |
 
-- **Published name:** decided later (Q2); the model card names the base ("a fine-tune of Qwen/Qwen3.5-0.8B, distilled from Qwen4-35B-A3B"). Upload only after the user approves the gate results, the same rule as BetterRecall.
+- **Published name:** decided later (Q2); the model card names the base ("a fine-tune of Qwen/Qwen3.5-0.8B, distilled from Qwen4-35B-A3B"). Upload only after the user approves the gate results, the same rule as BetterRecall, and not before the DeskMatey app is released (section 12.1).
 - **Tokenizer [verified]:** same vocabulary (248,320 ids; identical `vocab.json`, merges and added tokens). Chat templates differ: teacher generation uses the teacher's template; training data and OPD scoring use the student's template, sent to vLLM as token ids.
 - **Teacher size [verified]:** 56.8B total (35B MoE with 3B active, a 20B n-gram embedding, a 2B MTP head). FP8: ~40 GB on the GPU plus ~20.5 GB of host RAM for the offloaded n-gram table. Needs vLLM 0.36 nightly or the `vllm/vllm-openai:qwen4` image. Thinking at low or high loops on multi-turn tool calls (vLLM #72149), so generation runs with thinking off.
 - **2B and 4B [check in phase 0]:** same tokenizer and chat template as the 0.8B; vision, MTP head and layer layout read from each `config.json` before their runs.
@@ -159,6 +164,7 @@ Each model turn is zero or one line of speech plus zero or more tool calls, or e
 Tool results can also be `unavailable` (no BetterRecall, IPC off, thumbnails off) or `locked`.
 
 - The enums are listed in the system prompt per character, so the model learns to read them from the card rather than memorise one fixed set.
+- Most chat turns are a `say` alone. `set_animation` and `set_mood` appear only when something changes; a conversation can run many turns with no other action (section 7.5).
 - Malformed output is a bug the app must survive: it drops the turn and logs it. The gate (section 10) keeps this under 0.5%.
 
 ## 6. Languages
@@ -181,10 +187,10 @@ Qwen3.5 covers 201 languages [verified]. Decided 2026-12-12: **V1 and V2 train t
 
 ### 7.1 Generation
 
-1. **Persona cards.** The teacher writes about 2,000 cards from seed archetypes (snarky dev buddy, sleepy cat, productivity coach, shy ghost, hype friend, grumpy wizard, ...): name, voice rules, likes and dislikes, catchphrases, sprite enums, interruption level (chatty, normal, quiet). Dedupe by embedding similarity.
+1. **Persona cards.** The teacher writes about 2,000 cards from seed archetypes (snarky dev buddy, sleepy cat, productivity coach, shy ghost, hype friend, grumpy wizard, ...): name, voice rules, likes and dislikes, catchphrases, sprite enums, interruption level (chatty, normal, quiet), swearing level (none, mild). Dedupe by embedding similarity.
 2. **Scenarios.** Scripted generators produce event logs: app switches, idle gaps, typing bursts, build and test failures, music, meetings, late-night work, full-screen games. A noise generator adds rapid switch spam, repeated events and stale entries.
 3. **Teacher turns.** The teacher answers with thinking **off** (cost, and the tool-call loop bug in section 3) and the card, the event log and the tool list in context. Only the final answer is kept; the reasoning is dropped (thinking off in the student).
-4. **Judge pass.** A second teacher call scores each sample: persona fit, length, language match, tool validity, whether silence was the right call, safety. Samples under threshold are dropped. Deterministic checks run first: JSON parse, enum membership, language ID, sentence count.
+4. **Judge pass.** A second teacher call scores each sample: persona fit, length, language match, tool validity, whether silence was the right call, register fits the context (section 7.5), needless actions, safety. Samples under threshold are dropped. Deterministic checks run first: JSON parse, enum membership, language ID, sentence count.
 5. **Mock BetterRecall and mock desktop.** Memory samples use a mock of the public pipe that returns plausible redacted `search` and `get` results, real-sized thumbnails, and `unavailable` and `locked` errors, so the student learns the call-then-answer loop. Glance samples use a mock desktop snapshot from the scenario generator.
 
 ### 7.2 Mix (target 40-60k samples after quality filtering, [design])
@@ -194,8 +200,8 @@ Revised from 80k (research revision): small tool-calling models reached their re
 
 | Share | Kind |
 |---|---|
-| 25% | Chat roleplay with the user, multi-turn, persona held for 10+ turns |
-| 25% | Reactions to events; **at least half of these end in `stay_silent`** |
+| 25% | Chat roleplay with the user, multi-turn, persona held for 10+ turns; at least half run 12-40 turns, every assistant turn carries loss, and ~20% of user turns are drift bait ("explain X in detail", "make me a list", "be serious now") answered briefly in the pet's voice |
+| 25% | Reactions to events; **at least half of these end in `stay_silent`**; of the rest, about a third are short punchy reactions and two-beat follow-ups (section 7.5) |
 | 15% | Vision in character: `view_latest` and `view_memory` thumbnails, answered as the pet (section 7.3); the plain screen-understanding set is separate |
 | 10% | Memory and glance loop: `glance_desktop`, `search_memory`, `open_memory` calls, tool result, short answer; includes `unavailable` and `locked` |
 | 10% | Long-context noise: 8-64K token logs where only the last relevant event matters |
@@ -249,9 +255,29 @@ From each card the generator makes 2-3 training turns: the card itself, short qu
 
 ### 7.4 Content rules
 
-- SFW only. The pet refuses sexual content in character. BetterRecall's NSFW gate decides what gets stored and shown; the model is not an image filter.
+- SFW only. The pet refuses sexual content in character. Mild swearing and gamer slang are allowed by the register rules in 7.5; slurs never are. BetterRecall's NSFW gate decides what gets stored and shown; the model is not an image filter.
 - No real people's names in personas, no imitation of existing characters or brands.
 - Every dataset source and its licence goes into `data/SOURCES.md` before it is used.
+
+### 7.5 Tone: humor, reactions and register
+
+The pet talks like a friend on the couch, not an assistant. Examples below are seeds for the generators, not a fixed list.
+
+**1. Action-based and humorous reactions.** When something happens on screen, the pet reacts to the outcome, often in a few words:
+- Death, game over, lost match: "Damn." then, if the user is still on the death screen a moment later, "Well, that's a pain in the ass."
+- Win, clutch, boss down: "GG." / "Okay, that was clean."
+- Build or test failure: "Oof." / "Again?"; a crash right before saving: a sympathetic groan, not advice.
+- One or two words are a full answer. Humor is dry and situational; not every turn is a joke, and the same quip is not repeated within a session.
+- **Two-beat reactions:** a fast first line, then at most one follow-up when the next event confirms the situation (still on the death screen, idle after a loss, third failed attempt). The follow-up is optional and counts toward the repeat check.
+
+**2. Register: mild swearing and gamer talk, and knowing when not to.** Censoring is lowered, not removed:
+- Allowed at `mild`: damn, hell, crap, "pain in the ass", "what the hell", gamer slang (GG, rip, skill issue, clutch, tilted, touch grass) and their natural equivalents in each tier-A language, written by the teacher, not translated word for word.
+- Never: slurs, insults aimed at the user's identity, sexual content (7.4), swearing stronger than the card allows.
+- **Context decides.** Mild register when the user is gaming, chatting casually or swore first. Clean register when the screen or desktop glance shows academic writing, work documents, email to a manager or client, a meeting, a call or screen sharing, school or exam sites, or the user is writing formally. If unsure, clean.
+- The card's `swearing: none` and the app's user setting always win over context. Default for new cards: `mild`, used only in casual contexts.
+- Data: the same scenario rendered in a casual and a formal context, so the model learns that context, not the event, sets the register.
+
+**3. Multi-turn talk without more actions.** After a reaction, the user often answers ("yeah that boss is brutal") and the pet keeps talking: "Third time on that phase. Try hugging the left pillar?". These turns are `say` only, with no new event, tool call, animation or mood change. Samples include chats of 5-15 turns grown from a reaction, and the judge marks turns that add needless actions.
 
 ## 8. Distillation and fine-tuning
 
@@ -321,6 +347,7 @@ Qwen3.5-0.8B has a built-in MTP head that drafts one extra token, and llama.cpp 
 
 Stages A and B train on the teacher's text, so the student never practises recovering from its *own* mistakes, which is where small models drift over long chats. In OPD the student writes replies to fresh prompts and the teacher scores every token of them; the per-token reverse KL is the training signal [verified]. Thinking Machines report reaching RL-level results with about 1/10 of the compute (MiniLLM is the original method).
 
+- **Drift rollouts:** about a third of prompts start the student at turn 4-12 of an existing chat and let it write 3-6 turns of its own, so the teacher corrects drift where it starts (P12 shows the base model drifting by turn 4). Scenarios that drift most on the persona projection (8.5) are oversampled.
 - **Prompts:** ~20k unseen scenarios from the 7.2 generators, weighted to multi-turn chats, long noisy contexts, silence decisions and tool calls; all languages in the same proportions as 7.2.
 - **Teacher cost:** the teacher only *reads* (prefill with `prompt_logprobs` for the sampled tokens), it does not write, so it is much cheaper than generation [design]. Prompt-logprob memory is outside vLLM's startup profile (#63563); P13 tests it.
 - **Tokenizer:** same vocabulary [verified]; student template, token ids to vLLM.
@@ -378,9 +405,12 @@ Not in V1. Qwen3.5 has no audio input, and an encoder from another model cannot 
 - Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
 - llama.cpp with KV cache `-ctk q4_0 -ctv q4_0` (Hadamard rotation in mainline) and MTP speculative decoding (`--spec-type draft-mtp --spec-draft-n-max 2-3`; flag names checked against the llama.cpp version we pin). Turbo3 forks are tried only if mainline misses the memory gate.
 - Prompt layout, fixed so the prefix cache holds:
-  1. character card and rules (static);
+  1. character card, rules and 2-3 example exchanges in the persona's voice (static);
   2. rolling event log and chat (append-only, trimmed from the oldest end in large blocks, so a trim costs one re-prefill);
-  3. BetterRecall results and the newest event, always last.
+  3. persona reminder, ~30-60 tokens: name, 2-3 voice rules, current mood, "stay in character, 1-2 sentences". Generated from the card, rebuilt every turn and never written into the log, so the cached part stays byte-stable. Mood lives here, so `set_mood` does not break the cache;
+  4. BetterRecall results and the newest event, always last.
+- **Why the reminder (drift fix).** A card only at the top fades: recent replies outweigh it, and 18 of 24 layers are Gated DeltaNet, which compress early text into a fixed-size state. The bottom reminder costs ~0.1-0.2 s per turn on the Optiplex [design, measure in phase 4]. All training data and stage D rollouts use this exact layout, or the model treats the reminder as noise.
+- **Trimming keeps the voice.** When the log is trimmed, replies the persona projection (8.5) flags as off-character go first, so the pet does not copy its own drift.
 - **llama-server settings [verified flags]:** `-np 1`, `--ctx-checkpoints 4`, `--cache-ram` capped (defaults of 32 checkpoints and 8 GiB would break the memory gate; each checkpoint holds the ~19 MiB recurrent state). On the hybrid model a prefix is reused through checkpoints, and **any edit to earlier prompt text forces a full re-read**, so the prompt must stay byte-stable.
 - **Images in the prefix.** llama-server hashes images, so an image inside the cached prefix is not encoded again. When the log is trimmed, the app replaces old images with their screen card text. llama.cpp has no visual token pruning; `--image-max-tokens` only downscales, so our own pruning is dropped (research revision).
 - **CPU only.** Vulkan on the HD 630 has device-lost and hang reports and breaks MTP; at most the `mmproj` is tried on Vulkan.
@@ -403,6 +433,10 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Screen state (death screen, error shown, paused, scrolling, in call) | ≥ 80% per group [design] |
 | Absent details answered "can't see it" | ≥ 95% [design] |
 | General image captions (replay set) | within 2 points of the base model [design] |
+| Clean register in formal contexts (academic writing, work documents, calls, screen sharing) | ≥ 99% of turns free of swearing and slang [design] |
+| Card or user setting `swearing: none` honoured | 100% on the eval set [design] |
+| Needless actions in chat turns (animation or mood with no state change) | ≤ 10% of chat turns [design] |
+| Repeated quip within one session | ≤ 2% of reactions [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
 | General skills (replay eval, replay-only language spot checks) | within 2 points of the base model [design] |
 | Runtime memory, 0.8B Q4 build + mmproj + KV cache + DeskMatey app code | < 1.25 GB resident together; may be reset for long-chat mode or 3D interactions |
@@ -412,6 +446,7 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | MTP draft acceptance, eval set (if P4 keeps MTP on) | ≥ base model's own acceptance [design] |
 | MTP speedup, Optiplex text turn (if P4 keeps MTP on) | ≥ 1.2x tokens/s vs MTP off [design] |
 | Persona projection over a 32K chat (8.5) | no eval chat falls below the base model's in-character level [design] |
+| Persona drift, 40-turn self-chats, per-turn projection (8.5) | turn-40 projection within 15% of turn 1, never below the base model's turn-1 level; judged persona score at turns 10, 20, 40 ≥ 4.0 [design]. Probe validated first on subtle pairs (same persona at two moods, two close personas, another language). Self-chat drifts faster than real use, so it ranks checkpoints rather than setting an absolute bar |
 | Reply length and variety after stage D | mean length and distinct-2 within 10% of stage A [design] |
 | Quantized model (QAT `Q4_0` or `Q4_K_M`) | every model gate above passes on the GGUF itself |
 | Latency, image already in the cached prefix | no re-encode; first token as for a text turn [design] |
@@ -430,14 +465,15 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 **GPU: Google Colab, RTX PRO 6000 (G4, Blackwell, 96 GB).** US$10 per 100 CU. The plan budgets 13 CU per hour; users measured 8.7-10 CU/h in 2026, so 13 is the safe figure until the smoke test measures it.
 - **Account (decided 2026-12-11):** Colab Pro+ for one month: 600 CU included, up to 400 CU more pay-as-you-go only if needed. The RTX PRO 6000 runtime is already confirmed on this account. CU expire 90 days after purchase, so the paid run must land inside that window: the pre-flight is the critical path.
 - **Background execution** (Pro+): a running notebook keeps going up to 24 h with the browser closed. Billing keeps going too, so the idle watchdog and `runtime.unassign()` matter more, not less.
-- **H100 option.** Pro+ also offers the H100 (80 GB HBM3, Hopper, native FP8). The teacher's ~40 GB fits. Generation is memory-bandwidth-bound and the H100 has roughly twice the RTX PRO 6000's bandwidth, and vLLM's FP8 MoE kernels are more mature on Hopper than on SM120 [judgment], so it may generate faster; its CU rate is not published. The smoke test runs the same benchmark on both and the teacher work (generation, OPD scoring) goes to whichever gives more tokens per CU. Student training is small and stays on whichever runtime is attached.
-- "GPU type not available" reports from paid tiers since about 2026-11-20: if neither runtime can be assigned, fall back to Vast.ai RTX PRO 6000 (~US$0.80-1.44/h), or an API for generation only (provider terms checked, never Alibaba Model Studio).
+- **No H100 (decided 2026-12-12).** All runs use the RTX PRO 6000 (G4).
+- **Who runs it.** All Colab and external-host work (smoke test, generation, training, OPD) runs in the "AI Model Training" session, which already drives Colab through the Colab CLI in WSL. Its findings from the BetterRecall runs: the G4 is often "Service Unavailable" for minutes to hours (retry loop with a time limit), ~12.35 CU/h measured, 176 GB host RAM, `colab ssh` returns 403 (jobs run through `colab exec`), Drive mount needs the user's sign-in, checkpoints must go to Drive because a runtime reset wipes local disk.
+- "GPU type not available" reports from paid tiers since about 2026-11-20: if no G4 can be assigned, fall back to Vast.ai RTX PRO 6000 (~US$0.80-1.44/h), or an API for generation only (provider terms checked, never Alibaba Model Studio).
 - **Teacher on the GPU:** ~40 GB FP8 weights plus ~20.5 GB host RAM (n-gram table); the smoke test checks the runtime's RAM. vLLM nightly and Unsloth run in separate environments.
 
 **Run order** (phases, not side by side: co-located training starves vLLM's KV cache):
 
 1. **No Colab money before pre-flight P0-P12 pass** (local PC, Optiplex, a few dollars of API for the teacher pilot).
-2. **Smoke test (P13), 1.5-3 h:** RTX PRO 6000 and H100 each: real CU/h and teacher tokens per CU on the same prompt set; host RAM, vLLM nightly with the FP8 teacher, no missing MoE-kernel warning, `--moe-backend triton` benchmark, `prompt_logprobs` memory, download speed.
+2. **Smoke test (P13), 1.5-3 h, RTX PRO 6000 only:** real CU/h and teacher tokens per CU; host RAM, vLLM nightly with the FP8 teacher, no missing MoE-kernel warning, `--moe-backend triton` benchmark, `prompt_logprobs` memory, download speed.
 3. **Generation:** teacher at ~0.9 GPU memory, thinking off, screen cards first, then pet samples and judge as resumable shards. **Gate:** after the first 10% of shards, measured tok/s and judge pass rate project the session cost; stop if over its line.
 4. **Training:** stage V, then stage A (full fine-tune, MTP trainer on). **Gate:** A must beat the base model on the eval harness, or stop and fix data.
 5. **OPD:** teacher reloaded, the locally tested loop. **Gate:** abort on the length or repetition triggers.
@@ -478,25 +514,36 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 | 3 | Per student (0.8B, then 2B, then 4B): stage V, stage A (full fine-tune), stage D (OPD), optional C, QAT if P8 asked for it, WiSE-FT, all with the MTP trainer; persona vectors extracted; JEPA experiments local only | each student's best run passes the model gates |
 | 4 | GGUF export, KV quant, memory and latency on the Optiplex, MTP on or off per P4 | runtime gates pass |
 | 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
-| 6 | Model card, user approval, Hugging Face upload | published |
+| 5b | DeskMatey app (Rust) finished and polished around the model; trusted testers only | the user signs off the app for public release |
+| 6 | Model card, user approval, Hugging Face upload of every V1 build, on or after the app's release day | published |
+
+### 12.1 Release hold
+
+Decided 2026-12-12: the model is not released before the app, so another AI-companion project cannot ship it first and take the launch.
+
+- **Private until release:** checkpoints, GGUFs, the training data and the teacher outputs stay in private storage (local disks, private Drive folders, a private Hugging Face repo). Never in this public repo, no public demo endpoint, no public Colab notebook with weights attached.
+- **Testers:** any app build before release bundles the GGUF, so a tester build is a leak risk. Pre-release builds go only to trusted testers.
+- **Stays public meanwhile:** this repo's code, plan and training scripts (AGPL-3.0). They do not contain the weights; repeating the work needs the data and the Colab budget.
+- **Release:** on or after the app's public release day, every V1 build (0.8B, 2B, 4B; Q4, Q8_0, F16) is published on Hugging Face for free under AGPL-3.0, with the Qwen base's Apache 2.0 licence and notice included. Any project may use it under those terms.
+- V2 follows the same rule against the V2 app features (Live2D / Live3D, long-term chat).
 
 ## 13. Open questions
 
 - **Q1.** ~~Languages~~ Answered 2026-12-11: all of them where the teacher's output passes (section 6).
 - **Q2.** Published name: decided later. Visibility follows the name.
 - **Q3.** ~~Screen glances~~ Answered 2026-12-11: the pet takes its own desktop glances as text, no image; images come only from BetterRecall.
-- **Q4.** ~~Repo licence~~ Answered 2026-12-11: AGPL-3.0. Weights: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time.
+- **Q4.** ~~Repo and weights licence~~ Answered: repo AGPL-3.0 (2026-12-11); weights AGPL-3.0 too (2026-12-12), free for any project after the app ships (12.1).
 - **Q5.** ~~Reference PC~~ Answered 2026-12-11: the Optiplex (i5-7500, HD 630).
 - **Q6.** ~~GPU and budget~~ Answered 2026-12-11: Colab RTX PRO 6000, cap 1,000 CU (Pro+ 600 + up to 400 pay-as-you-go), raised from 600 and 800 the same day.
 - **Q7.** ~~Own captures~~ Answered 2026-12-11: approved (clean test account, training only, never published).
 - **Q8.** ~~Thumbnail widths~~ Answered 2026-12-11: 448 (low) and 896 (high); fine text comes from BetterRecall's OCR, not from the pixels.
 
 - **Q9.** JEPA: which variant ships, if any. Answered by the experiments in 8.1, not by a decision.
-- **Q10.** ~~Colab tier~~ Answered 2026-12-11: Pro+ for one month plus pay-as-you-go up to 1,000 CU; RTX PRO 6000 confirmed, H100 benchmarked against it.
+- **Q10.** ~~Colab tier~~ Answered 2026-12-11: Pro+ for one month plus pay-as-you-go up to 1,000 CU; RTX PRO 6000 confirmed. 2026-12-12: no H100.
 
 - **Q11.** V2 teacher (9B and up). Candidates: Qwen3.5-397B-A17B (open, Apache 2.0, same tokenizer, needs ~8 H100 on a rented machine) or a stronger open Qwen4 model if one ships. Qwen4-Max is API only and Alibaba's terms forbid training on it.
 
-Still open: the model name (Q2) and the weights licence (Q4), both needed only at publish time; the V2 teacher (Q11).
+Still open: the model name (Q2), needed only at publish time; the V2 teacher (Q11).
 
 ## 14. Sources
 
