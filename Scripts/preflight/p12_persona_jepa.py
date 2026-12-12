@@ -85,53 +85,95 @@ def part1():
     del m; torch.cuda.empty_cache(); save()
 
 
-def part2():
+J0_SITS = ["[event] build failed, 3 tests", "[event] user idle 40 min at 02:00", "[event] music started: lo-fi", "[event] app switch spam x15",
+           "[event] game: death screen", "user: hi!", "user: I'm tired", "[event] video paused", "[event] meeting starts in 2 min", "user: chào bạn"]
+J0_ACTS = ["say: Ouch, three tests. Want a stretch first?", "say: It's 2am. Bed?", "stay_silent: focused", "stay_silent: late_spam",
+           "say: Again? That boss is mean.", "say: Hi! Mrrp.", "say: Same. Nap time?", "stay_silent: nothing_new", "say: Meeting soon, good luck!",
+           "say: Chào! Ngủ ngon không?"]
+J0_HELD = {7, 8}  # situation/action types never seen in training; eval only
+
+
+def part2(seeds=(0, 1, 2), lams=(0.0, 0.5), steps=80, eval_every=20):
+    """JEPA J0 with measurements: held-out CE, matched vs mismatched cosine, retrieval accuracy, collapse check, cost."""
     from unsloth import FastVisionModel
-    rnd = random.Random(0)
-    sits = ["[event] build failed, 3 tests", "[event] user idle 40 min at 02:00", "[event] music started: lo-fi", "[event] app switch spam x15",
-            "[event] game: death screen", "user: hi!", "user: I'm tired", "[event] video paused", "[event] meeting starts in 2 min", "user: chào bạn"]
-    acts = ["say: Ouch, three tests. Want a stretch first?", "say: It's 2am. Bed?", "stay_silent: focused", "stay_silent: late_spam",
-            "say: Again? That boss is mean.", "say: Hi! Mrrp.", "say: Same. Nap time?", "stay_silent: nothing_new", "say: Meeting soon, good luck!", "say: Chào! Ngủ ngon không?"]
-    pairs = [(sits[i % 10] + f" #{i}", acts[i % 10]) for i in range(400)]
+    train = [(J0_SITS[i % 10] + f" #{i}", J0_ACTS[i % 10], i % 10) for i in range(400) if i % 10 not in J0_HELD]
+    val_seen = [(J0_SITS[k] + f" #{1000 + j}", J0_ACTS[k], k) for k in range(10) if k not in J0_HELD for j in range(3)]
+    val_held = [(J0_SITS[k] + f" #{1000 + j}", J0_ACTS[k], k) for k in J0_HELD for j in range(3)]
     out = {}
-    for lam in [0.0, 0.5]:
-        m, tok = FastVisionModel.from_pretrained(P, load_in_4bit=False, load_in_16bit=True, max_seq_length=512)
-        m = FastVisionModel.get_peft_model(m, finetune_vision_layers=True, finetune_language_layers=True, r=16, lora_alpha=16, random_state=0,
-                                           use_gradient_checkpointing="unsloth")
-        FastVisionModel.for_training(m)
-        t = tok.tokenizer if hasattr(tok, "tokenizer") else tok
-        opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=1e-4)
-        log = []
-        for step in range(80):
-            a, b = pairs[rnd.randrange(len(pairs))]
-            prompt = t.apply_chat_template([{"role": "user", "content": a}], add_generation_prompt=True, tokenize=False, enable_thinking=False)
-            full = prompt + b + "<|im_end|>"
-            pid = t(prompt, add_special_tokens=False)["input_ids"]; fid = t(full, add_special_tokens=False)["input_ids"]
-            x = torch.tensor([fid]).cuda(); lab = x.clone(); lab[0, : len(pid)] = -100
+
+    def enc(t, a, b):
+        prompt = t.apply_chat_template([{"role": "user", "content": a}], add_generation_prompt=True, tokenize=False, enable_thinking=False)
+        pid = t(prompt, add_special_tokens=False)["input_ids"]; fid = t(prompt + b + "<|im_end|>", add_special_tokens=False)["input_ids"]
+        x = torch.tensor([fid]).cuda(); lab = x.clone(); lab[0, : len(pid)] = -100
+        return x, lab, len(pid)
+
+    def tgt_state(m, t, b):
+        bid = torch.tensor([t(b, add_special_tokens=False)["input_ids"]]).cuda()
+        return m(input_ids=bid, output_hidden_states=True).hidden_states[-1][0, -1].float()
+
+    @torch.no_grad()
+    def evaluate(m, t, val):
+        acts = {k: tgt_state(m, t, J0_ACTS[k]) for k in range(10)}
+        A = torch.nn.functional.normalize(torch.stack([acts[k] for k in range(10)]), dim=-1)
+        ces, ctxs, ks = [], [], []
+        for a, b, k in val:
+            x, lab, n = enc(t, a, b)
             o = m(input_ids=x, labels=lab, output_hidden_states=True)
-            loss, cos = o.loss, torch.tensor(0.0)
-            if lam > 0:
-                ctx_h = o.hidden_states[-1][0, len(pid) - 1]
+            ces.append(float(o.loss)); ctxs.append(o.hidden_states[-1][0, n - 1].float()); ks.append(k)
+        C = torch.nn.functional.normalize(torch.stack(ctxs), dim=-1)
+        S = C @ A.T  # ctx x action cosine
+        kk = torch.tensor(ks).cuda()
+        matched = S[torch.arange(len(ks)), kk]
+        mask = torch.ones_like(S, dtype=torch.bool); mask[torch.arange(len(ks)), kk] = False
+        mism = S[mask].view(len(ks), 9)
+        spread = (C @ C.T)[~torch.eye(len(ks), dtype=torch.bool, device=C.device)].mean()  # -> 1.0 means collapse
+        return {"ce": round(sum(ces) / len(ces), 4), "cos_match": round(float(matched.mean()), 4), "cos_mismatch": round(float(mism.mean()), 4),
+                "margin": round(float(matched.mean() - mism.mean()), 4), "retrieval_top1": round(float((S.argmax(1) == kk).float().mean()), 3),
+                "ctx_pairwise_cos": round(float(spread), 4)}
+
+    for seed in seeds:
+        for lam in lams:
+            rnd = random.Random(seed); torch.manual_seed(seed); torch.cuda.reset_peak_memory_stats()
+            m, tok = FastVisionModel.from_pretrained(P, load_in_4bit=False, load_in_16bit=True, max_seq_length=512)
+            m = FastVisionModel.get_peft_model(m, finetune_vision_layers=True, finetune_language_layers=True, r=16, lora_alpha=16,
+                                               random_state=seed, use_gradient_checkpointing="unsloth")
+            t = tok.tokenizer if hasattr(tok, "tokenizer") else tok
+            opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=1e-4)
+            log, evals, t0 = [], [], time.time()
+            FastVisionModel.for_inference(m); evals.append({"step": 0, "seen": evaluate(m, t, val_seen), "held": evaluate(m, t, val_held)})
+            FastVisionModel.for_training(m)
+            for step in range(1, steps + 1):
+                a, b, _ = train[rnd.randrange(len(train))]
+                x, lab, n = enc(t, a, b)
+                o = m(input_ids=x, labels=lab, output_hidden_states=True)
+                ctx_h = o.hidden_states[-1][0, n - 1]
                 with torch.no_grad():
-                    bid = torch.tensor([t(b, add_special_tokens=False)["input_ids"]]).cuda()
-                    tgt = m(input_ids=bid, output_hidden_states=True).hidden_states[-1][0, -1]
-                cos = torch.nn.functional.cosine_similarity(ctx_h.float(), tgt.float(), dim=0)
-                loss = loss + lam * (1 - cos)
-            opt.zero_grad(); loss.backward(); opt.step()
-            if step % 10 == 0 or step == 79:
-                log.append({"step": step, "ce": round(float(o.loss), 4), "cos": round(float(cos), 4)})
-        FastVisionModel.for_inference(m)
-        ids = t.apply_chat_template([{"role": "user", "content": "[event] build failed, 5 tests"}], add_generation_prompt=True, tokenize=True,
-                                    enable_thinking=False, return_dict=True)["input_ids"]
-        g = m.generate(input_ids=torch.tensor([ids]).cuda(), max_new_tokens=40, do_sample=False)
-        gen = t.decode(g[0, len(ids):]); out[f"lambda_{lam}"] = {"log": log, "gen": gen[:200], "terminates": "<|im_end|>" in gen,
-                                                                 "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2)}
-        del m, opt; torch.cuda.empty_cache()
-    res["P12_jepa_J0"] = out; save()
+                    tgt = tgt_state(m, t, b)
+                cos = torch.nn.functional.cosine_similarity(ctx_h.float(), tgt, dim=0)
+                loss = o.loss + lam * (1 - cos) if lam > 0 else o.loss
+                opt.zero_grad(); loss.backward(); opt.step()
+                if step % 10 == 0:
+                    log.append({"step": step, "ce": round(float(o.loss), 4), "cos": round(float(cos), 4)})
+                if step % eval_every == 0:
+                    FastVisionModel.for_inference(m)
+                    evals.append({"step": step, "seen": evaluate(m, t, val_seen), "held": evaluate(m, t, val_held)})
+                    FastVisionModel.for_training(m)
+            train_s = round(time.time() - t0, 1)
+            FastVisionModel.for_inference(m)
+            ids = t.apply_chat_template([{"role": "user", "content": "[event] build failed, 5 tests"}], add_generation_prompt=True, tokenize=True,
+                                        enable_thinking=False, return_dict=True)["input_ids"]
+            g = m.generate(input_ids=torch.tensor([ids]).cuda(), max_new_tokens=40, do_sample=False)
+            gen = t.decode(g[0, len(ids):])
+            out[f"seed{seed}_lambda_{lam}"] = {"log": log, "eval": evals, "gen": gen[:200], "terminates": "<|im_end|>" in gen,
+                                                "train_s": train_s, "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2)}
+            res["P12_jepa_J0"] = out; save()
+            del m, opt; torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":
-    for f in [part1, part2]:
+    if sys.argv[1:] == ["j0"]:  # rerun only JEPA J0 with measurements, into its own file
+        OUT = f"{R}/results/p12_j0.json"
+    for f in ([part2] if sys.argv[1:] == ["j0"] else [part1, part2]):
         try:
             f()
         except Exception as e:

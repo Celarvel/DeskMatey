@@ -129,8 +129,25 @@ def run_screens(tag):
         stop(p); out.close()
 
 
+def wilson(k, n, z=1.96):
+    if not n:
+        return None
+    p = k / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return [round(c - h, 3), round(c + h, 3)]
+
+
+def paired(base, other, key="pass"):
+    """Discordant pairs vs the F16 run and an exact two-sided McNemar p-value."""
+    from math import comb
+    b = {r["id"]: bool(r["score"][key]) for r in base}; o = {r["id"]: bool(r["score"][key]) for r in other}
+    ids = b.keys() & o.keys(); up = sum(1 for i in ids if o[i] and not b[i]); down = sum(1 for i in ids if b[i] and not o[i])
+    n = up + down; pv = min(1.0, 2 * sum(comb(n, j) for j in range(min(up, down) + 1)) / 2 ** n) if n else 1.0
+    return {"better": up, "worse": down, "mcnemar_p": round(pv, 4)}
+
+
 def summarize():
     S = {}
+    runs = {}
     for f in sorted(os.listdir(f"{R}/results")):
         m = re.match(r"p7_(screens_)?(.+)\.jsonl$", f)
         if not m:
@@ -154,9 +171,15 @@ def summarize():
         tp = sum(1 for r in sil if r["silent_expected"] and "stay_silent" in r["turn"])
         fp = sum(1 for r in sil if not r["silent_expected"] and "stay_silent" in r["turn"])
         fn = sum(1 for r in sil if r["silent_expected"] and "stay_silent" not in r["turn"])
+        runs[m.group(2)] = rows
         S[key] = {"n": len(rows), **{k: round(sum(v) / len(v), 3) for k, v in agg.items()},
+                  "ci95": {k: wilson(sum(agg[k]), len(agg[k])) for k in ("pass", "valid") if k in agg},
                   "pass_by_kind": {k: round(sum(v) / len(v), 3) for k, v in bykind.items()},
                   "silence_f1": round(2 * tp / max(1, 2 * tp + fp + fn), 3)}
+    if "F16" in runs:
+        for tag, rows in runs.items():
+            if tag != "F16":
+                S["pet_" + tag]["vs_F16"] = {k: paired(runs["F16"], rows, k) for k in ("pass", "valid")}
     json.dump(S, open(f"{R}/results/p7_summary.json", "w"), indent=1)
     print(json.dumps(S, indent=1))
 
