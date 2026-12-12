@@ -170,11 +170,11 @@ Run 2026-12-12 on the Optiplex (i5-7500, 4 cores / 4 threads, 16 GB, Intel HD 63
 | Id | Result | Decides |
 |---|---|---|
 | P1 | CPU, Q4_0 -t 4: pp512 207 t/s, pp4096 177, tg128 36.9 (idle). BetterRecall busy: 158 / 144 / 24.2 (-24% / -18% / -34%). Q4_K_M is faster than Q4_0 at prompt (249 / 214) and about equal at tg (35.5 idle, 24.1 busy) | latency gates need the busy numbers: ~24 tok/s decode while BetterRecall indexes |
-| P2 | **Over budget** with the given flags: 1,067 MB text-only, 1,530 MB with the F16 mmproj (peak working set). Under 1 GB text-only only with `-lm none` (827 MB) or `-lm none -c 16384 --cache-ram 0` (773 MB); with mmproj nothing gets below 1,148 MB | context/mmproj/mmap must shrink before QAT matters |
+| P2 | **Not yet measured at the real image size.** With a 1080p image (2,056 tokens): 1,067 MB text-only, 1,530 MB with the F16 mmproj (peak working set). Runtime thumbnails are 112 or 448 tokens, so the image numbers overstate real use. Before any image, mmproj adds ~200 MB (1,266 MB with an 8K prompt; 972 MB with `-lm none -c 16384 --cache-ram 0`) | new gate is < 1.25 GB for model + app (2026-12-12); rerun with `--image-max-tokens 448` and an app footprint |
 | P3 | **Pass**: 19 tokens reprocessed per turn (turns 2-8), 1.1-1.25 s per turn; the first 20K-token prefill took 578 s (34.7 tok/s) | prefix reuse works with checkpoints 4 |
 | P4 | **MTP slower everywhere**: 38.1 tok/s off; 29.6 / 24.4 / 21.2 with draft 1 / 2 / 3 (text). With a 1080p image: 31.7 off; 29.4 / 26.8 / 26.9 | MTP off for version 1 (gate was >= 1.2x) |
-| P5 | Image encode, F16 mmproj, 1080p: 475 ms at 112 tokens, 2,382 ms at 448, 8,167 ms at 1,024 (Q8_0 mmproj slower: 560 / 2,849 / 9,159 ms) | 448 misses a 2 s gate, 1,024 misses 6 s; ~1.8x slower than the dev PC |
-| P8 | Q8_0 weights, 32K q4_0 KV, ckpt 4, cache-ram 256: 1,079 MB peak (Q4_0 1,067, Q4_K_M 1,042) | Q8_0 costs ~12 MB of working set more than Q4_0 on this build: memory is dominated by KV/compute buffers and mapped pages, not the weights |
+| P5 | Image encode, F16 mmproj, 1080p: 475 ms at 112 tokens, 2,382 ms at 448, 8,167 ms at 1,024 (Q8_0 mmproj slower: 560 / 2,849 / 9,159 ms). **Encode alone passes** the gates (112 tokens < 2 s, 448 tokens < 6 s, image in to first token). Estimated first token, idle: ~1.1 s at 112, ~5 s at 448 (encode + prefill of the image tokens); BetterRecall busy likely over 6 s at 448. Not measured end to end | measure time to first token at 112 and 448, idle and busy |
+| P8 | Q8_0 weights, 32K q4_0 KV, ckpt 4, cache-ram 256: 1,079 MB peak (Q4_0 1,067, Q4_K_M 1,042). **Not comparable**: llama.cpp repacks Q4_0 (240 MiB) and Q4_K_M (188 MiB) into private memory, while Q8_0 (764 MiB) stays memory-mapped, and Windows keeps only part of a mapped file in the working set (Q8_0 private 585 MB vs Q4_0 827 MB). The Q8_0 file is 312 MB larger than Q4_0 | rerun Q8_0 with `-lm none` for its real cost |
 
 ### P1 details (tokens/s, mean over 3 runs)
 
@@ -209,6 +209,7 @@ Peak = `PeakWorkingSet64` after an 8K-token prompt (and one 1080p image with mmp
 
 - `--cache-ram` has no effect on text-only memory here (the 8K prompt does not fill it); it saves 90 MB with the projector.
 - `-lm none` (no mmap) is the biggest lever (-240 MB text-only, -240 MB with the projector). Private memory at the end of the `-lm none` runs is higher than the mapped runs (1,061 vs 827 MB text-only): the mapped runs count file-backed pages in the working set, the no-mmap runs hold the weights as private memory.
+- With `-lm none` the working set understates the cost: private memory is 1,061 MB text-only and 1,689 MB with the projector after the 1080p image, so the 827 / 1,289 MB working sets reflect Windows trimming pages, not a smaller footprint. Gate on private memory (commit) or on a run under memory pressure.
 - The Q8_0 mmproj does not help (1,455 vs 1,530 MB); the encoder buffers dominate, not the projector file. A shorter image budget (`--image-max-tokens`) would shrink the encoder compute buffer; not measured.
 - This b12977 server rejects `--no-mmap`; the replacement is `-lm none` (`--load-mode`).
 
@@ -228,6 +229,8 @@ Peak = `PeakWorkingSet64` after an 8K-token prompt (and one 1080p image with mmp
 Acceptance is 48% at draft 1 on text and 75% with an image, but even 75% does not pay for the drafting cost on this CPU (4 threads, no spare cores). The dev-PC ratios (82.7 off, 63.8 / 54.7 / 50.2) are the same shape.
 
 ### P3
+
+Cold prefill is the cost P3 does not gate: the first 20,034 tokens took 578 s (34.7 tok/s, against 177 tok/s at 4K), and decode at that depth was 13 tok/s (37 tok/s at short context). Each app start, server restart or log trim pays it again (the plan says a trim costs one re-prefill); a full 32K prompt would take 15 minutes or more of full CPU, with BetterRecall stopped. Options: a 4-8K working context with older history in BetterRecall memory, and saving the slot state to disk (`--slot-save-path`) so a restart restores it; slot save on this hybrid model is not yet tested.
 
 Turn 1 reprocessed 20,034 tokens in 577.8 s; turns 2-8 reprocessed 19 tokens each in 1.1-1.25 s. Peak working set during the run 1,028 MB (private 851 MB).
 

@@ -54,6 +54,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 | Add a screen-understanding stage (stage V): the model must recognise games, code, video, scrolling feeds, chat apps and the rest on a thumbnail (section 7.3) |
 | 2026-12-11 | Own captures of games, Discord and video sites in a clean test account are approved for training; never published (answers Q7) |
 | 2026-12-11 | Thumbnail widths 448 (low) and 896 (high). Small text is read by BetterRecall's OCR and passed to the model as text next to the image (answers Q8) |
+| 2026-12-12 | Memory gate: model plus DeskMatey app code < 1.25 GB resident together (was model alone < 1 GB). May be reset for a later long-chat mode or 3D interactions |
 | 2026-12-11 | Train on every language Qwen3.5 supports, where the teacher's output passes the quality check (answers Q1, section 6) |
 | 2026-12-11 | Model name decided later (Q2) |
 | 2026-12-11 | Weights licence: AGPL-3.0 or Apache 2.0 like Qwen, picked at publish time (Q4) |
@@ -330,9 +331,9 @@ Version 1 keeps use 1. Use 2 only if SFT visibly pushes the pet toward assistant
 ## 9. Export and runtime
 
 - Merge LoRA, keep the MTP layer, convert once to GGUF `F16`, then quantize to `Q4_0`, `Q4_K_M` and `Q8_0`; one `f16` vision projector (`mmproj`) serves every build. Three builds ship:
-  | Build | Weights | Resident with mmproj + 32K q4_0 KV | Role |
+  | Build | Weights | Resident with mmproj + KV cache | Role |
   |---|---|---|---|
-  | Q4 (`Q4_0` with QAT, else `Q4_K_M`) | ~0.5 GB | < 1 GB | default |
+  | Q4 (`Q4_0` with QAT, else `Q4_K_M`) | ~0.5 GB | < 1.25 GB together with the app | default |
   | `Q8_0` | ~0.85 GB | < 1.5 GB | opt-in quality build for PCs with RAM to spare |
   | `F16` | ~1.6 GB | ~2 GB | reference for evals and debugging; source for community quants |
 
@@ -367,7 +368,7 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | General image captions (replay set) | within 2 points of the base model [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
 | General skills (replay eval, replay-only language spot checks) | within 2 points of the base model [design] |
-| Runtime memory, Q4 build + MTP layer + mmproj + 32K q4_0 KV | < 1 GB resident |
+| Runtime memory, Q4 build + mmproj + KV cache + DeskMatey app code | < 1.25 GB resident together; may be reset for long-chat mode or 3D interactions |
 | Runtime memory, Q8_0 build, same setup | < 1.5 GB resident [design] |
 | Q8_0 build vs F16 on the eval harness | within 0.5 points on every model gate [design] |
 | MTP draft acceptance, eval set (if P4 keeps MTP on) | ≥ base model's own acceptance [design] |

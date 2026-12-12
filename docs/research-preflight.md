@@ -113,7 +113,7 @@ All free except P10 (API, a few dollars) and P11 (the first Colab hour). Each ha
 |---|---|---|---|
 | P0 | dev PC | Build the eval harness: 200 pet scenarios, 300 screens across the taxonomy, judge prompts, deterministic checks | harness runs on any GGUF or checkpoint |
 | P1 | Optiplex | Stock `unsloth/Qwen3.5-0.8B-MTP-GGUF` Q4_0 and Q4_K_M + mmproj, CPU build: `llama-bench -t 3,4 -p 512,4096 -n 128`, with BetterRecall idle and busy | real tok/s; sets the latency gates |
-| P2 | Optiplex | `llama-server -c 32768 -ctk q4_0 -ctv q4_0 -fa on --ctx-checkpoints 4 --cache-ram 256 -np 1`; peak working set with and without mmproj | **< 1 GB**, or shrink context, mmproj precision or thumbnail size now |
+| P2 | Optiplex | `llama-server -c 32768 -ctk q4_0 -ctv q4_0 -fa on --ctx-checkpoints 4 --cache-ram 256 -np 1`; peak working set with and without mmproj | **< 1.25 GB with the app** (gate changed 2026-12-12 from model alone < 1 GB), or shrink context, mmproj precision or thumbnail size now |
 | P3 | Optiplex | Append-only test: 8 turns on a 20K static prefix; count reprocessed tokens per turn | tens of tokens per turn, no full re-read |
 | P4 | Optiplex | MTP: `--spec-draft-n-max` 1/2/3, with and without an image; tok/s, acceptance, prompt speed | MTP on or off for version 1 |
 | P5 | Optiplex | Image encode at 112, 448 and 1024 tokens (`--image-max-tokens`) | thumbnail sizes kept or cut |
