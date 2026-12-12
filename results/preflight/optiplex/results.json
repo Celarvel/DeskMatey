@@ -1,0 +1,513 @@
+{
+ "P2": {
+  "base_cr256|text_only": {
+   "after_load": {
+    "ws_mb": 984,
+    "peak_ws_mb": 984,
+    "private_mb": 782
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1062,
+    "peak_ws_mb": 1067,
+    "private_mb": 827
+   },
+   "peak_ws_mb": 1067
+  },
+  "base_cr256|mmproj_F16": {
+   "after_load": {
+    "ws_mb": 1182,
+    "peak_ws_mb": 1230,
+    "private_mb": 1309
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1266,
+    "peak_ws_mb": 1266,
+    "private_mb": 1354
+   },
+   "after_image": {
+    "ws_mb": 1442,
+    "peak_ws_mb": 1530,
+    "private_mb": 1456
+   },
+   "image_prompt_tokens": 2056,
+   "peak_ws_mb": 1530
+  },
+  "cr64|text_only": {
+   "after_load": {
+    "ws_mb": 983,
+    "peak_ws_mb": 983,
+    "private_mb": 783
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1066,
+    "peak_ws_mb": 1068,
+    "private_mb": 827
+   },
+   "peak_ws_mb": 1068
+  },
+  "cr64|mmproj_F16": {
+   "after_load": {
+    "ws_mb": 1182,
+    "peak_ws_mb": 1231,
+    "private_mb": 1310
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1266,
+    "peak_ws_mb": 1266,
+    "private_mb": 1354
+   },
+   "after_image": {
+    "ws_mb": 1358,
+    "peak_ws_mb": 1442,
+    "private_mb": 1371
+   },
+   "image_prompt_tokens": 2056,
+   "peak_ws_mb": 1442
+  },
+  "cr0|text_only": {
+   "after_load": {
+    "ws_mb": 983,
+    "peak_ws_mb": 983,
+    "private_mb": 782
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1063,
+    "peak_ws_mb": 1067,
+    "private_mb": 827
+   },
+   "peak_ws_mb": 1067
+  },
+  "cr0|mmproj_F16": {
+   "after_load": {
+    "ws_mb": 1182,
+    "peak_ws_mb": 1230,
+    "private_mb": 1309
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1267,
+    "peak_ws_mb": 1267,
+    "private_mb": 1354
+   },
+   "after_image": {
+    "ws_mb": 1195,
+    "peak_ws_mb": 1440,
+    "private_mb": 1371
+   },
+   "image_prompt_tokens": 2056,
+   "peak_ws_mb": 1440
+  },
+  "c16384|text_only": {
+   "after_load": {
+    "ws_mb": 928,
+    "peak_ws_mb": 928,
+    "private_mb": 712
+   },
+   "after_8k_prompt": {
+    "ws_mb": 967,
+    "peak_ws_mb": 991,
+    "private_mb": 756
+   },
+   "peak_ws_mb": 991
+  },
+  "c16384|mmproj_F16": {
+   "after_load": {
+    "ws_mb": 1128,
+    "peak_ws_mb": 1175,
+    "private_mb": 1238
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1212,
+    "peak_ws_mb": 1212,
+    "private_mb": 1283
+   },
+   "after_image": {
+    "ws_mb": 1188,
+    "peak_ws_mb": 1467,
+    "private_mb": 1384
+   },
+   "image_prompt_tokens": 2056,
+   "peak_ws_mb": 1467
+  },
+  "no_mmap|text_only": {
+   "after_load": {
+    "ws_mb": 742,
+    "peak_ws_mb": 742,
+    "private_mb": 1017
+   },
+   "after_8k_prompt": {
+    "ws_mb": 826,
+    "peak_ws_mb": 827,
+    "private_mb": 1061
+   },
+   "peak_ws_mb": 827
+  },
+  "no_mmap|mmproj_F16": {
+   "after_load": {
+    "ws_mb": 942,
+    "peak_ws_mb": 990,
+    "private_mb": 1543
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1027,
+    "peak_ws_mb": 1027,
+    "private_mb": 1588
+   },
+   "after_image": {
+    "ws_mb": 1200,
+    "peak_ws_mb": 1289,
+    "private_mb": 1689
+   },
+   "image_prompt_tokens": 2056,
+   "peak_ws_mb": 1289
+  },
+  "cr0_c16384_nommap|text_only": {
+   "after_load": {
+    "ws_mb": 688,
+    "peak_ws_mb": 688,
+    "private_mb": 946
+   },
+   "after_8k_prompt": {
+    "ws_mb": 773,
+    "peak_ws_mb": 773,
+    "private_mb": 990
+   },
+   "peak_ws_mb": 773
+  },
+  "cr0_c16384_nommap|mmproj_F16": {
+   "after_load": {
+    "ws_mb": 887,
+    "peak_ws_mb": 936,
+    "private_mb": 1472
+   },
+   "after_8k_prompt": {
+    "ws_mb": 972,
+    "peak_ws_mb": 972,
+    "private_mb": 1517
+   },
+   "after_image": {
+    "ws_mb": 1061,
+    "peak_ws_mb": 1148,
+    "private_mb": 1534
+   },
+   "image_prompt_tokens": 2056,
+   "peak_ws_mb": 1148
+  },
+  "mmproj_Q8_0|base_cr256": {
+   "after_load": {
+    "ws_mb": 1095,
+    "peak_ws_mb": 1143,
+    "private_mb": 1222
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1180,
+    "peak_ws_mb": 1180,
+    "private_mb": 1266
+   },
+   "after_image": {
+    "ws_mb": 1157,
+    "peak_ws_mb": 1455,
+    "private_mb": 1392
+   },
+   "peak_ws_mb": 1455
+  },
+  "Q8_0_model|text_only": {
+   "after_load": {
+    "ws_mb": 1032,
+    "peak_ws_mb": 1032,
+    "private_mb": 541
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1026,
+    "peak_ws_mb": 1079,
+    "private_mb": 585
+   },
+   "peak_ws_mb": 1079
+  },
+  "Q4_K_M_model|text_only": {
+   "after_load": {
+    "ws_mb": 957,
+    "peak_ws_mb": 957,
+    "private_mb": 730
+   },
+   "after_8k_prompt": {
+    "ws_mb": 1042,
+    "peak_ws_mb": 1042,
+    "private_mb": 775
+   },
+   "peak_ws_mb": 1042
+  }
+ },
+ "P3": {
+  "rows": [
+   {
+    "turn": 0,
+    "prompt_n": 20034,
+    "prompt_ms": 577782,
+    "pred_tok_s": 13.1,
+    "mem": {
+     "ws_mb": 674,
+     "peak_ws_mb": 1028,
+     "private_mb": 828
+    }
+   },
+   {
+    "turn": 1,
+    "prompt_n": 19,
+    "prompt_ms": 1150,
+    "pred_tok_s": 13.2,
+    "mem": {
+     "ws_mb": 731,
+     "peak_ws_mb": 1028,
+     "private_mb": 850
+    }
+   },
+   {
+    "turn": 2,
+    "prompt_n": 19,
+    "prompt_ms": 1253,
+    "pred_tok_s": 12.9,
+    "mem": {
+     "ws_mb": 732,
+     "peak_ws_mb": 1028,
+     "private_mb": 851
+    }
+   },
+   {
+    "turn": 3,
+    "prompt_n": 19,
+    "prompt_ms": 1105,
+    "pred_tok_s": 13.0,
+    "mem": {
+     "ws_mb": 732,
+     "peak_ws_mb": 1028,
+     "private_mb": 851
+    }
+   },
+   {
+    "turn": 4,
+    "prompt_n": 19,
+    "prompt_ms": 1107,
+    "pred_tok_s": 12.9,
+    "mem": {
+     "ws_mb": 732,
+     "peak_ws_mb": 1028,
+     "private_mb": 851
+    }
+   },
+   {
+    "turn": 5,
+    "prompt_n": 19,
+    "prompt_ms": 1142,
+    "pred_tok_s": 12.9,
+    "mem": {
+     "ws_mb": 734,
+     "peak_ws_mb": 1028,
+     "private_mb": 851
+    }
+   },
+   {
+    "turn": 6,
+    "prompt_n": 19,
+    "prompt_ms": 1116,
+    "pred_tok_s": 12.9,
+    "mem": {
+     "ws_mb": 735,
+     "peak_ws_mb": 1028,
+     "private_mb": 851
+    }
+   },
+   {
+    "turn": 7,
+    "prompt_n": 19,
+    "prompt_ms": 1117,
+    "pred_tok_s": 13.0,
+    "mem": {
+     "ws_mb": 735,
+     "peak_ws_mb": 1028,
+     "private_mb": 851
+    }
+   }
+  ],
+  "pass": true
+ },
+ "P4": {
+  "text|draft_0": {
+   "tok_s": 38.06,
+   "prompt_tok_s": 167.2,
+   "prompt_n": 29,
+   "prompt_ms": 173,
+   "draft_n": null,
+   "draft_accepted": null,
+   "pred_n": 80,
+   "same_as_no_mtp": true
+  },
+  "text|draft_1": {
+   "tok_s": 29.64,
+   "prompt_tok_s": 118.5,
+   "prompt_n": 29,
+   "prompt_ms": 245,
+   "draft_n": 54,
+   "draft_accepted": 26,
+   "pred_n": 80,
+   "same_as_no_mtp": true
+  },
+  "text|draft_2": {
+   "tok_s": 24.37,
+   "prompt_tok_s": 157.6,
+   "prompt_n": 29,
+   "prompt_ms": 184,
+   "draft_n": 94,
+   "draft_accepted": 32,
+   "pred_n": 80,
+   "same_as_no_mtp": true
+  },
+  "text|draft_3": {
+   "tok_s": 21.2,
+   "prompt_tok_s": 157.8,
+   "prompt_n": 29,
+   "prompt_ms": 184,
+   "draft_n": 138,
+   "draft_accepted": 33,
+   "pred_n": 80,
+   "same_as_no_mtp": true
+  },
+  "image|draft_0": {
+   "tok_s": 31.66,
+   "prompt_tok_s": 57.6,
+   "prompt_n": 2059,
+   "prompt_ms": 35720,
+   "draft_n": null,
+   "draft_accepted": null,
+   "pred_n": 160,
+   "same_as_no_mtp": true
+  },
+  "image|draft_1": {
+   "tok_s": 29.43,
+   "prompt_tok_s": 57.4,
+   "prompt_n": 2059,
+   "prompt_ms": 35900,
+   "draft_n": 91,
+   "draft_accepted": 68,
+   "pred_n": 160,
+   "same_as_no_mtp": true
+  },
+  "image|draft_2": {
+   "tok_s": 26.78,
+   "prompt_tok_s": 56.7,
+   "prompt_n": 2059,
+   "prompt_ms": 36298,
+   "draft_n": 141,
+   "draft_accepted": 88,
+   "pred_n": 160,
+   "same_as_no_mtp": true
+  },
+  "image|draft_3": {
+   "tok_s": 26.91,
+   "prompt_tok_s": 56.9,
+   "prompt_n": 2059,
+   "prompt_ms": 36192,
+   "draft_n": 177,
+   "draft_accepted": 99,
+   "pred_n": 160,
+   "same_as_no_mtp": true
+  }
+ },
+ "P5": {
+  "112|mmproj_F16": {
+   "encode_ms": [
+    475
+   ],
+   "decode_ms": [],
+   "tail": "",
+   "log": [
+    "llama-mtmd-cli.exe : 0.00.985.115 W model has unused tensor blk.24.attn_norm.weight (size = 4096 ",
+    "+ & 'C:\\perf\\dm\\bin\\llama-vulkan\\llama-mtmd-cli.exe' -m 'C:\\perf\\dm\\mod ...",
+    "0.02.079.848 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function ",
+    "--image-min-tokens 1024",
+    "0.02.382.063 I mtmd_cli_context: chat template example:",
+    "0.02.484.326 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)",
+    "0.02.959.298 I mtmd batch encoding done in 475 ms"
+   ]
+  },
+  "112|mmproj_Q8_0": {
+   "encode_ms": [
+    560
+   ],
+   "decode_ms": [],
+   "tail": "",
+   "log": [
+    "llama-mtmd-cli.exe : 0.00.984.139 W model has unused tensor blk.24.attn_norm.weight (size = 4096 ",
+    "+ & 'C:\\perf\\dm\\bin\\llama-vulkan\\llama-mtmd-cli.exe' -m 'C:\\perf\\dm\\mod ...",
+    "0.02.029.488 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function ",
+    "--image-min-tokens 1024",
+    "0.02.183.756 I mtmd_cli_context: chat template example:",
+    "0.02.289.735 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)",
+    "0.02.849.246 I mtmd batch encoding done in 560 ms"
+   ]
+  },
+  "448|mmproj_F16": {
+   "encode_ms": [
+    2382
+   ],
+   "decode_ms": [],
+   "tail": "",
+   "log": [
+    "llama-mtmd-cli.exe : 0.01.006.717 W model has unused tensor blk.24.attn_norm.weight (size = 4096 ",
+    "+ & 'C:\\perf\\dm\\bin\\llama-vulkan\\llama-mtmd-cli.exe' -m 'C:\\perf\\dm\\mod ...",
+    "0.02.040.348 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function ",
+    "--image-min-tokens 1024",
+    "0.02.293.908 I mtmd_cli_context: chat template example:",
+    "0.02.404.950 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)",
+    "0.04.787.575 I mtmd batch encoding done in 2382 ms"
+   ]
+  },
+  "448|mmproj_Q8_0": {
+   "encode_ms": [
+    2849
+   ],
+   "decode_ms": [],
+   "tail": "",
+   "log": [
+    "llama-mtmd-cli.exe : 0.00.983.466 W model has unused tensor blk.24.attn_norm.weight (size = 4096 ",
+    "+ & 'C:\\perf\\dm\\bin\\llama-vulkan\\llama-mtmd-cli.exe' -m 'C:\\perf\\dm\\mod ...",
+    "0.01.949.592 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function ",
+    "--image-min-tokens 1024",
+    "0.02.077.373 I mtmd_cli_context: chat template example:",
+    "0.02.181.825 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)",
+    "0.05.030.036 I mtmd batch encoding done in 2849 ms"
+   ]
+  },
+  "1024|mmproj_F16": {
+   "encode_ms": [
+    8167
+   ],
+   "decode_ms": [],
+   "tail": "",
+   "log": [
+    "llama-mtmd-cli.exe : 0.00.980.138 W model has unused tensor blk.24.attn_norm.weight (size = 4096 ",
+    "+ & 'C:\\perf\\dm\\bin\\llama-vulkan\\llama-mtmd-cli.exe' -m 'C:\\perf\\dm\\mod ...",
+    "0.01.948.396 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function ",
+    "--image-min-tokens 1024",
+    "0.02.160.054 I mtmd_cli_context: chat template example:",
+    "0.02.273.187 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)",
+    "0.10.440.433 I mtmd batch encoding done in 8167 ms"
+   ]
+  },
+  "1024|mmproj_Q8_0": {
+   "encode_ms": [
+    9159
+   ],
+   "decode_ms": [],
+   "tail": "",
+   "log": [
+    "llama-mtmd-cli.exe : 0.00.985.572 W model has unused tensor blk.24.attn_norm.weight (size = 4096 ",
+    "+ & 'C:\\perf\\dm\\bin\\llama-vulkan\\llama-mtmd-cli.exe' -m 'C:\\perf\\dm\\mod ...",
+    "0.01.963.720 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function ",
+    "--image-min-tokens 1024",
+    "0.02.086.426 I mtmd_cli_context: chat template example:",
+    "0.02.185.254 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)",
+    "0.11.344.269 I mtmd batch encoding done in 9159 ms"
+   ]
+  }
+ }
+}

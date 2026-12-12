@@ -160,3 +160,79 @@ Every source is in `data\SOURCES.md`. Generators are listed in `Scripts\Scripts.
 - Rendered game and video art is simple procedural shapes, and the text banks are small (3-7 phrases per language per pool).
 - Training prompts use real app names in window titles; persona cards contain no brands.
 - `data\languages.json` is gitignored; un-ignore it if it should be versioned.
+
+## Optiplex (P1-P5)
+
+Run 2026-12-12 on the Optiplex (i5-7500, 4 cores / 4 threads, 16 GB, Intel HD 630, no NVIDIA, Win11 IoT LTSC), llama.cpp b12977 official Vulkan build used as a CPU build (`-ngl 0`, `--device none`, haswell CPU backend), stock `unsloth/Qwen3.5-0.8B-MTP-GGUF` files. BetterRecall 0.5.2-beta dev was quit and Chrome closed for the idle runs (CPU idle ~5%). Raw numbers: `results/preflight/optiplex/` (`results.json` for P2-P5 and P8, `p1_idle.txt`, `p1_busy.txt`). The servers ran on the Optiplex and were driven over HTTP through an ssh tunnel from the dev PC (the Optiplex has no Python); the driver was scratch tooling and is not in the repo.
+
+### Summary
+
+| Id | Result | Decides |
+|---|---|---|
+| P1 | CPU, Q4_0 -t 4: pp512 207 t/s, pp4096 177, tg128 36.9 (idle). BetterRecall busy: 158 / 144 / 24.2 (-24% / -18% / -34%). Q4_K_M is faster than Q4_0 at prompt (249 / 214) and about equal at tg (35.5 idle, 24.1 busy) | latency gates need the busy numbers: ~24 tok/s decode while BetterRecall indexes |
+| P2 | **Over budget** with the given flags: 1,067 MB text-only, 1,530 MB with the F16 mmproj (peak working set). Under 1 GB text-only only with `-lm none` (827 MB) or `-lm none -c 16384 --cache-ram 0` (773 MB); with mmproj nothing gets below 1,148 MB | context/mmproj/mmap must shrink before QAT matters |
+| P3 | **Pass**: 19 tokens reprocessed per turn (turns 2-8), 1.1-1.25 s per turn; the first 20K-token prefill took 578 s (34.7 tok/s) | prefix reuse works with checkpoints 4 |
+| P4 | **MTP slower everywhere**: 38.1 tok/s off; 29.6 / 24.4 / 21.2 with draft 1 / 2 / 3 (text). With a 1080p image: 31.7 off; 29.4 / 26.8 / 26.9 | MTP off for version 1 (gate was >= 1.2x) |
+| P5 | Image encode, F16 mmproj, 1080p: 475 ms at 112 tokens, 2,382 ms at 448, 8,167 ms at 1,024 (Q8_0 mmproj slower: 560 / 2,849 / 9,159 ms) | 448 misses a 2 s gate, 1,024 misses 6 s; ~1.8x slower than the dev PC |
+| P8 | Q8_0 weights, 32K q4_0 KV, ckpt 4, cache-ram 256: 1,079 MB peak (Q4_0 1,067, Q4_K_M 1,042) | Q8_0 costs ~12 MB of working set more than Q4_0 on this build: memory is dominated by KV/compute buffers and mapped pages, not the weights |
+
+### P1 details (tokens/s, mean over 3 runs)
+
+| Model | Threads | State | pp512 | pp4096 | tg128 |
+|---|---|---|---|---|---|
+| Q4_0 | 3 | idle | 177.6 | 135.1 | 36.8 |
+| Q4_0 | 4 | idle | 207.0 | 176.5 | 36.9 |
+| Q4_K_M | 3 | idle | 198.7 | 166.9 | 33.1 |
+| Q4_K_M | 4 | idle | 249.1 | 213.9 | 35.5 |
+| Q4_0 | 3 | BetterRecall busy | 127.5 | 116.6 | 21.7 (±7.6) |
+| Q4_0 | 4 | BetterRecall busy | 158.3 | 144.1 | 24.2 (±3.9) |
+| Q4_K_M | 3 | BetterRecall busy | 163.6 | 134.7 | 22.8 (±5.9) |
+| Q4_K_M | 4 | BetterRecall busy | 183.8 | 162.4 | 24.1 (±4.6) |
+
+Busy = BetterRecall 0.5.2-beta dev agent, UI and worker running (OCR on CPU, embedder on the iGPU, Whisper base on the iGPU, backlog of ~1,900 captures), total CPU 41-52% before the bench started, Chrome with a YouTube live stream open (13 processes). Idle = BetterRecall and Chrome closed. 4 threads beats 3 at every row; on a 4-core CPU a decode thread competes with BetterRecall's worker when busy (decode drops to 24 tok/s with a large variance).
+
+### P2 peak working set (MB), Q4_0, `-c 32768 -ctk q4_0 -ctv q4_0 -fa on --ctx-checkpoints 4 -np 1`
+
+Peak = `PeakWorkingSet64` after an 8K-token prompt (and one 1080p image with mmproj; the image costs 2,056 prompt tokens at the default token limit).
+
+| Variant | Text only | With mmproj F16 (`--no-mmproj-offload`) |
+|---|---|---|
+| base (`--cache-ram 256`) | 1,067 | 1,530 |
+| `--cache-ram 64` | 1,068 | 1,442 |
+| `--cache-ram 0` | 1,067 | 1,440 |
+| `-c 16384` | 991 | 1,467 |
+| `-lm none` (this build's `--no-mmap`) | 827 | 1,289 |
+| `--cache-ram 0 -c 16384 -lm none` | 773 | 1,148 |
+| mmproj Q8_0 (base flags) | - | 1,455 |
+| Q8_0 weights (base flags) | 1,079 | - |
+| Q4_K_M weights (base flags) | 1,042 | - |
+
+- `--cache-ram` has no effect on text-only memory here (the 8K prompt does not fill it); it saves 90 MB with the projector.
+- `-lm none` (no mmap) is the biggest lever (-240 MB text-only, -240 MB with the projector). Private memory at the end of the `-lm none` runs is higher than the mapped runs (1,061 vs 827 MB text-only): the mapped runs count file-backed pages in the working set, the no-mmap runs hold the weights as private memory.
+- The Q8_0 mmproj does not help (1,455 vs 1,530 MB); the encoder buffers dominate, not the projector file. A shorter image budget (`--image-max-tokens`) would shrink the encoder compute buffer; not measured.
+- This b12977 server rejects `--no-mmap`; the replacement is `-lm none` (`--load-mode`).
+
+### P4 details (Q4_0, `-t 4`, `-c 8192`, `--spec-type draft-mtp`)
+
+| Input | Draft | tok/s | prompt tok/s | drafted / accepted | Output identical |
+|---|---|---|---|---|---|
+| text | off | 38.1 | 167 | - | yes |
+| text | 1 | 29.6 | 119 | 54 / 26 | yes |
+| text | 2 | 24.4 | 158 | 94 / 32 | yes |
+| text | 3 | 21.2 | 158 | 138 / 33 | yes |
+| image | off | 31.7 | 57.6 (2,059 tokens, 35.7 s) | - | yes |
+| image | 1 | 29.4 | 57.4 | 91 / 68 | yes |
+| image | 2 | 26.8 | 56.7 | 141 / 88 | yes |
+| image | 3 | 26.9 | 56.9 | 177 / 99 | yes |
+
+Acceptance is 48% at draft 1 on text and 75% with an image, but even 75% does not pay for the drafting cost on this CPU (4 threads, no spare cores). The dev-PC ratios (82.7 off, 63.8 / 54.7 / 50.2) are the same shape.
+
+### P3
+
+Turn 1 reprocessed 20,034 tokens in 577.8 s; turns 2-8 reprocessed 19 tokens each in 1.1-1.25 s. Peak working set during the run 1,028 MB (private 851 MB).
+
+### Notes
+
+- Whisper on the Optiplex (BetterRecall side): after a restart the worker loaded whisper-large-v3-turbo first, then settled on whisper-base on the iGPU.
+- The Optiplex lacks the Visual C++ runtime DLLs; the llama.cpp exes need them next to the binaries (copied from the dev PC System32 into `C:\perf\dm\bin\llama-vulkan`).
+- Chrome and BetterRecall were stopped for the idle runs only; the P2-P5 runs also ran with BetterRecall stopped.
