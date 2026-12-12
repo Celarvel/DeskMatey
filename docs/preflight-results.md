@@ -4,7 +4,7 @@ Overnight unattended run of the pre-flight tests from `docs/research-preflight.m
 
 - **GPUs:** RTX 3050 capped at 95% and RX 6600 capped at 80% through `Scripts\gpu_governor.py`, which suspends the job for part of each second when the adapter runs over the cap. Peak RTX 3050 VRAM was 5.8 of 6.0 GB (P11).
 - **RTX 3050 borrowing:** borrowed from the Local LLM stack for P9-P12 and P7 using the documented gate procedure: gate check, `model unload`, `stop wake-proxy`, then `start wake-proxy` afterwards.
-- **Raw results:** `results/preflight/` in this repo (copied from the run folder; P7 Q8_0 and Q4_K_M screens were still running at the snapshot).
+- **Raw results:** `results/preflight/` in this repo (copied from the run folder).
 - **Stock files:** `Qwen/Qwen3.5-0.8B` and `unsloth/Qwen3.5-0.8B-MTP-GGUF` (F16 converted from BF16), llama.cpp b12977 (official Vulkan build), Unsloth 2026.12.7 on torch 2.11 cu128.
 
 ## Summary
@@ -117,7 +117,17 @@ Stock model, greedy decoding, prompt in the student's own template with tools, t
 - **The stock model cannot do this job.** 77% of F16 replies are plain text with no tool call, and F16 never calls `stay_silent` (0 of 44 must-be-silent items), so silence F1 is 0 (Q4_K_M: one hit, 0.04). Read every row as "about zero": this is the gap training has to close, not a quality ranking.
 - **Q4_0 scoring above F16 is not a quality gain.** Decoding is greedy, so this is not sampling noise: the paired flips are one-sided (21 vs 1). Q4_0's error moves the first-token choice between plain text and `<tool_call>` on items that sit at that boundary, and here it happens to move towards the tool format. The KLD numbers (P8) show Q4_0 is the build furthest from F16. At this level the harness measures format luck, so it cannot rank quants of the stock model.
 - **What the gates need:** run the harness on the trained model, where scores are far from zero; add sampled runs (fixed seeds, 3-5 repeats at the production temperature) next to the greedy run; report intervals and paired tests, as `p7_baseline.py summary` now does. Quant choice stays with P8's KLD until then.
-- **Screens** (448 thumbnail + OCR text, forced-choice JSON): F16 50% group, 10.7% class; Q4_0 50% / 9.7%. Q8_0 and Q4_K_M screen runs were still running at this snapshot; ignore their partial rows in `p7_summary.json`.
+- **Screens** (448 thumbnail + OCR text, forced-choice JSON, 300 held-out rendered screens):
+
+| Build | Group (7 options) | Class |
+|---|---|---|
+| F16 | 50.0% | 10.7% |
+| Q8_0 | 49.0% | 11.7% |
+| Q4_K_M | 42.7% | 12.0% |
+| Q4_0 | 50.0% | 9.7% |
+
+  Group accuracy is mostly driven by the OCR text; class accuracy is near zero. The vision gate starts from here.
+- `llama-server` with `--mmproj` writes one `ffcache*` WebP temp file per image into its working directory; run it from a scratch folder.
 
 ## Data prepared (no teacher)
 

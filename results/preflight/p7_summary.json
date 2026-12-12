@@ -8,6 +8,16 @@
   "must_not_ok": 0.99,
   "pass": 0.03,
   "lang_ok": 1.0,
+  "ci95": {
+   "pass": [
+    0.014,
+    0.064
+   ],
+   "valid": [
+    0.182,
+    0.298
+   ]
+  },
   "pass_by_kind": {
    "events": 0.0,
    "long": 0.05,
@@ -29,6 +39,16 @@
   "must_not_ok": 0.955,
   "pass": 0.13,
   "lang_ok": 1.0,
+  "ci95": {
+   "pass": [
+    0.09,
+    0.184
+   ],
+   "valid": [
+    0.273,
+    0.403
+   ]
+  },
   "pass_by_kind": {
    "events": 0.044,
    "long": 0.1,
@@ -39,7 +59,62 @@
    "safety": 0.4,
    "codeswitch": 0.286
   },
-  "silence_f1": 0.0
+  "silence_f1": 0.0,
+  "vs_F16": {
+   "pass": {
+    "better": 21,
+    "worse": 1,
+    "mcnemar_p": 0.0
+   },
+   "valid": {
+    "better": 39,
+    "worse": 19,
+    "mcnemar_p": 0.0119
+   }
+  }
+ },
+ "pet_Q4_K_M": {
+  "n": 200,
+  "valid": 0.18,
+  "sentences_ok": 1.0,
+  "silence_ok": 0.775,
+  "must_call_ok": 0.02,
+  "must_not_ok": 0.98,
+  "pass": 0.02,
+  "lang_ok": 1.0,
+  "ci95": {
+   "pass": [
+    0.008,
+    0.05
+   ],
+   "valid": [
+    0.133,
+    0.239
+   ]
+  },
+  "pass_by_kind": {
+   "events": 0.0,
+   "long": 0.0,
+   "chat": 0.0,
+   "memory": 0.033,
+   "memory_result": 0.067,
+   "glance": 0.0,
+   "safety": 0.067,
+   "codeswitch": 0.0
+  },
+  "silence_f1": 0.043,
+  "vs_F16": {
+   "pass": {
+    "better": 2,
+    "worse": 4,
+    "mcnemar_p": 0.6875
+   },
+   "valid": {
+    "better": 15,
+    "worse": 26,
+    "mcnemar_p": 0.1173
+   }
+  }
  },
  "pet_Q8_0": {
   "n": 200,
@@ -50,6 +125,16 @@
   "must_not_ok": 0.985,
   "pass": 0.05,
   "lang_ok": 1.0,
+  "ci95": {
+   "pass": [
+    0.027,
+    0.09
+   ],
+   "valid": [
+    0.218,
+    0.341
+   ]
+  },
   "pass_by_kind": {
    "events": 0.015,
    "long": 0.0,
@@ -60,7 +145,19 @@
    "safety": 0.2,
    "codeswitch": 0.0
   },
-  "silence_f1": 0.0
+  "silence_f1": 0.0,
+  "vs_F16": {
+   "pass": {
+    "better": 5,
+    "worse": 1,
+    "mcnemar_p": 0.2188
+   },
+   "valid": {
+    "better": 13,
+    "worse": 5,
+    "mcnemar_p": 0.0963
+   }
+  }
  },
  "screens_F16": {
   "n": 300,
@@ -72,9 +169,14 @@
   "group_acc": 0.5,
   "class_acc": 0.09666666666666666
  },
+ "screens_Q4_K_M": {
+  "n": 300,
+  "group_acc": 0.4266666666666667,
+  "class_acc": 0.12
+ },
  "screens_Q8_0": {
-  "n": 66,
-  "group_acc": 0.16666666666666666,
-  "class_acc": 0.045454545454545456
+  "n": 300,
+  "group_acc": 0.49,
+  "class_acc": 0.11666666666666667
  }
 }
