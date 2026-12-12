@@ -1,0 +1,874 @@
+{
+ "P12_jepa_J0": {
+  "seed0_lambda_0.0": {
+   "log": [
+    {
+     "step": 10,
+     "ce": 1.2332,
+     "cos": 0.3778
+    },
+    {
+     "step": 20,
+     "ce": 1.3414,
+     "cos": 0.3032
+    },
+    {
+     "step": 30,
+     "ce": 0.3274,
+     "cos": 0.3527
+    },
+    {
+     "step": 40,
+     "ce": 0.0557,
+     "cos": 0.4448
+    },
+    {
+     "step": 50,
+     "ce": 0.0328,
+     "cos": 0.3117
+    },
+    {
+     "step": 60,
+     "ce": 0.0647,
+     "cos": 0.3563
+    },
+    {
+     "step": 70,
+     "ce": 0.0098,
+     "cos": 0.2967
+    },
+    {
+     "step": 80,
+     "ce": 0.0085,
+     "cos": 0.4092
+    }
+   ],
+   "eval": [
+    {
+     "step": 0,
+     "seen": {
+      "ce": 6.781,
+      "cos_match": 0.126,
+      "cos_mismatch": 0.077,
+      "margin": 0.049,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6634
+     },
+     "held": {
+      "ce": 7.0817,
+      "cos_match": 0.178,
+      "cos_mismatch": 0.057,
+      "margin": 0.121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9487
+     }
+    },
+    {
+     "step": 20,
+     "seen": {
+      "ce": 1.4307,
+      "cos_match": 0.3295,
+      "cos_mismatch": 0.2871,
+      "margin": 0.0424,
+      "retrieval_top1": 0.25,
+      "ctx_pairwise_cos": 0.8646
+     },
+     "held": {
+      "ce": 2.4924,
+      "cos_match": 0.3837,
+      "cos_mismatch": 0.2787,
+      "margin": 0.105,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9523
+     }
+    },
+    {
+     "step": 40,
+     "seen": {
+      "ce": 0.1312,
+      "cos_match": 0.3516,
+      "cos_mismatch": 0.2892,
+      "margin": 0.0624,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6646
+     },
+     "held": {
+      "ce": 3.2879,
+      "cos_match": 0.3247,
+      "cos_mismatch": 0.3086,
+      "margin": 0.0161,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.8946
+     }
+    },
+    {
+     "step": 60,
+     "seen": {
+      "ce": 0.0826,
+      "cos_match": 0.3718,
+      "cos_mismatch": 0.3144,
+      "margin": 0.0574,
+      "retrieval_top1": 0.333,
+      "ctx_pairwise_cos": 0.8128
+     },
+     "held": {
+      "ce": 3.6519,
+      "cos_match": 0.3626,
+      "cos_mismatch": 0.3132,
+      "margin": 0.0494,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9696
+     }
+    },
+    {
+     "step": 80,
+     "seen": {
+      "ce": 0.0203,
+      "cos_match": 0.3681,
+      "cos_mismatch": 0.3083,
+      "margin": 0.0597,
+      "retrieval_top1": 0.167,
+      "ctx_pairwise_cos": 0.7519
+     },
+     "held": {
+      "ce": 3.7629,
+      "cos_match": 0.3457,
+      "cos_mismatch": 0.3099,
+      "margin": 0.0359,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.947
+     }
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "train_s": 106.5,
+   "vram_gb": 1.91
+  },
+  "seed0_lambda_0.5": {
+   "log": [
+    {
+     "step": 10,
+     "ce": 1.2562,
+     "cos": 0.409
+    },
+    {
+     "step": 20,
+     "ce": 1.3627,
+     "cos": 0.5446
+    },
+    {
+     "step": 30,
+     "ce": 0.3503,
+     "cos": 0.636
+    },
+    {
+     "step": 40,
+     "ce": 0.0559,
+     "cos": 0.6763
+    },
+    {
+     "step": 50,
+     "ce": 0.0324,
+     "cos": 0.7264
+    },
+    {
+     "step": 60,
+     "ce": 0.0295,
+     "cos": 0.7593
+    },
+    {
+     "step": 70,
+     "ce": 0.0052,
+     "cos": 0.5934
+    },
+    {
+     "step": 80,
+     "ce": 0.0066,
+     "cos": 0.8234
+    }
+   ],
+   "eval": [
+    {
+     "step": 0,
+     "seen": {
+      "ce": 6.781,
+      "cos_match": 0.126,
+      "cos_mismatch": 0.077,
+      "margin": 0.049,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6634
+     },
+     "held": {
+      "ce": 7.0817,
+      "cos_match": 0.178,
+      "cos_mismatch": 0.057,
+      "margin": 0.121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9487
+     }
+    },
+    {
+     "step": 20,
+     "seen": {
+      "ce": 1.4461,
+      "cos_match": 0.5509,
+      "cos_mismatch": 0.4568,
+      "margin": 0.0941,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.8149
+     },
+     "held": {
+      "ce": 2.5256,
+      "cos_match": 0.5373,
+      "cos_mismatch": 0.4879,
+      "margin": 0.0494,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9486
+     }
+    },
+    {
+     "step": 40,
+     "seen": {
+      "ce": 0.1465,
+      "cos_match": 0.6174,
+      "cos_mismatch": 0.4972,
+      "margin": 0.1201,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.7713
+     },
+     "held": {
+      "ce": 3.1626,
+      "cos_match": 0.5288,
+      "cos_mismatch": 0.5346,
+      "margin": -0.0058,
+      "retrieval_top1": 0.0,
+      "ctx_pairwise_cos": 0.9485
+     }
+    },
+    {
+     "step": 60,
+     "seen": {
+      "ce": 0.0611,
+      "cos_match": 0.6864,
+      "cos_mismatch": 0.5476,
+      "margin": 0.1388,
+      "retrieval_top1": 0.375,
+      "ctx_pairwise_cos": 0.7553
+     },
+     "held": {
+      "ce": 3.7436,
+      "cos_match": 0.5693,
+      "cos_mismatch": 0.5901,
+      "margin": -0.0208,
+      "retrieval_top1": 0.0,
+      "ctx_pairwise_cos": 0.9216
+     }
+    },
+    {
+     "step": 80,
+     "seen": {
+      "ce": 0.0144,
+      "cos_match": 0.7438,
+      "cos_mismatch": 0.5977,
+      "margin": 0.1461,
+      "retrieval_top1": 0.375,
+      "ctx_pairwise_cos": 0.8053
+     },
+     "held": {
+      "ce": 3.7505,
+      "cos_match": 0.6392,
+      "cos_mismatch": 0.6388,
+      "margin": 0.0005,
+      "retrieval_top1": 0.0,
+      "ctx_pairwise_cos": 0.9446
+     }
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "train_s": 56.9,
+   "vram_gb": 1.87
+  },
+  "seed1_lambda_0.0": {
+   "log": [
+    {
+     "step": 10,
+     "ce": 3.9507,
+     "cos": 0.3904
+    },
+    {
+     "step": 20,
+     "ce": 1.1895,
+     "cos": 0.2415
+    },
+    {
+     "step": 30,
+     "ce": 0.0544,
+     "cos": 0.1759
+    },
+    {
+     "step": 40,
+     "ce": 0.0519,
+     "cos": 0.2226
+    },
+    {
+     "step": 50,
+     "ce": 0.0114,
+     "cos": 0.2165
+    },
+    {
+     "step": 60,
+     "ce": 0.5643,
+     "cos": 0.177
+    },
+    {
+     "step": 70,
+     "ce": 0.0098,
+     "cos": 0.3398
+    },
+    {
+     "step": 80,
+     "ce": 0.0374,
+     "cos": 0.1967
+    }
+   ],
+   "eval": [
+    {
+     "step": 0,
+     "seen": {
+      "ce": 6.781,
+      "cos_match": 0.126,
+      "cos_mismatch": 0.077,
+      "margin": 0.049,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6634
+     },
+     "held": {
+      "ce": 7.0817,
+      "cos_match": 0.178,
+      "cos_mismatch": 0.057,
+      "margin": 0.121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9487
+     }
+    },
+    {
+     "step": 20,
+     "seen": {
+      "ce": 1.271,
+      "cos_match": 0.2329,
+      "cos_mismatch": 0.2222,
+      "margin": 0.0107,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.9097
+     },
+     "held": {
+      "ce": 3.1106,
+      "cos_match": 0.2642,
+      "cos_mismatch": 0.2168,
+      "margin": 0.0473,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9826
+     }
+    },
+    {
+     "step": 40,
+     "seen": {
+      "ce": 0.1379,
+      "cos_match": 0.2491,
+      "cos_mismatch": 0.246,
+      "margin": 0.003,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.9119
+     },
+     "held": {
+      "ce": 3.2873,
+      "cos_match": 0.321,
+      "cos_mismatch": 0.2735,
+      "margin": 0.0474,
+      "retrieval_top1": 0.333,
+      "ctx_pairwise_cos": 0.9867
+     }
+    },
+    {
+     "step": 60,
+     "seen": {
+      "ce": 0.1043,
+      "cos_match": 0.2917,
+      "cos_mismatch": 0.2813,
+      "margin": 0.0104,
+      "retrieval_top1": 0.083,
+      "ctx_pairwise_cos": 0.9322
+     },
+     "held": {
+      "ce": 3.3957,
+      "cos_match": 0.3424,
+      "cos_mismatch": 0.2843,
+      "margin": 0.058,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9861
+     }
+    },
+    {
+     "step": 80,
+     "seen": {
+      "ce": 0.0269,
+      "cos_match": 0.3046,
+      "cos_mismatch": 0.2829,
+      "margin": 0.0217,
+      "retrieval_top1": 0.25,
+      "ctx_pairwise_cos": 0.9099
+     },
+     "held": {
+      "ce": 3.247,
+      "cos_match": 0.3516,
+      "cos_mismatch": 0.2848,
+      "margin": 0.0668,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9725
+     }
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "train_s": 34.0,
+   "vram_gb": 2.68
+  },
+  "seed1_lambda_0.5": {
+   "log": [
+    {
+     "step": 10,
+     "ce": 3.9532,
+     "cos": 0.4413
+    },
+    {
+     "step": 20,
+     "ce": 1.2489,
+     "cos": 0.5992
+    },
+    {
+     "step": 30,
+     "ce": 0.1901,
+     "cos": 0.6425
+    },
+    {
+     "step": 40,
+     "ce": 0.0434,
+     "cos": 0.6956
+    },
+    {
+     "step": 50,
+     "ce": 0.0207,
+     "cos": 0.7376
+    },
+    {
+     "step": 60,
+     "ce": 0.2429,
+     "cos": 0.4732
+    },
+    {
+     "step": 70,
+     "ce": 0.0097,
+     "cos": 0.7779
+    },
+    {
+     "step": 80,
+     "ce": 0.0084,
+     "cos": 0.5202
+    }
+   ],
+   "eval": [
+    {
+     "step": 0,
+     "seen": {
+      "ce": 6.781,
+      "cos_match": 0.126,
+      "cos_mismatch": 0.077,
+      "margin": 0.049,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6634
+     },
+     "held": {
+      "ce": 7.0817,
+      "cos_match": 0.178,
+      "cos_mismatch": 0.057,
+      "margin": 0.121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9487
+     }
+    },
+    {
+     "step": 20,
+     "seen": {
+      "ce": 1.2701,
+      "cos_match": 0.5543,
+      "cos_mismatch": 0.4899,
+      "margin": 0.0644,
+      "retrieval_top1": 0.333,
+      "ctx_pairwise_cos": 0.8916
+     },
+     "held": {
+      "ce": 3.1264,
+      "cos_match": 0.5051,
+      "cos_mismatch": 0.5173,
+      "margin": -0.0121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9869
+     }
+    },
+    {
+     "step": 40,
+     "seen": {
+      "ce": 0.1243,
+      "cos_match": 0.6262,
+      "cos_mismatch": 0.5357,
+      "margin": 0.0905,
+      "retrieval_top1": 0.25,
+      "ctx_pairwise_cos": 0.8545
+     },
+     "held": {
+      "ce": 3.3028,
+      "cos_match": 0.5865,
+      "cos_mismatch": 0.5708,
+      "margin": 0.0157,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9707
+     }
+    },
+    {
+     "step": 60,
+     "seen": {
+      "ce": 0.0274,
+      "cos_match": 0.691,
+      "cos_mismatch": 0.5679,
+      "margin": 0.1231,
+      "retrieval_top1": 0.292,
+      "ctx_pairwise_cos": 0.7863
+     },
+     "held": {
+      "ce": 3.6342,
+      "cos_match": 0.6317,
+      "cos_mismatch": 0.6182,
+      "margin": 0.0134,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9362
+     }
+    },
+    {
+     "step": 80,
+     "seen": {
+      "ce": 0.0115,
+      "cos_match": 0.7513,
+      "cos_mismatch": 0.6221,
+      "margin": 0.1292,
+      "retrieval_top1": 0.25,
+      "ctx_pairwise_cos": 0.8266
+     },
+     "held": {
+      "ce": 3.8739,
+      "cos_match": 0.6599,
+      "cos_mismatch": 0.6745,
+      "margin": -0.0146,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9616
+     }
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "train_s": 34.6,
+   "vram_gb": 2.68
+  },
+  "seed2_lambda_0.0": {
+   "log": [
+    {
+     "step": 10,
+     "ce": 1.3846,
+     "cos": 0.2848
+    },
+    {
+     "step": 20,
+     "ce": 0.8957,
+     "cos": 0.3472
+    },
+    {
+     "step": 30,
+     "ce": 0.2939,
+     "cos": 0.2105
+    },
+    {
+     "step": 40,
+     "ce": 0.6383,
+     "cos": 0.2761
+    },
+    {
+     "step": 50,
+     "ce": 0.7235,
+     "cos": 0.411
+    },
+    {
+     "step": 60,
+     "ce": 0.0225,
+     "cos": 0.3471
+    },
+    {
+     "step": 70,
+     "ce": 0.6352,
+     "cos": 0.3118
+    },
+    {
+     "step": 80,
+     "ce": 0.8932,
+     "cos": 0.25
+    }
+   ],
+   "eval": [
+    {
+     "step": 0,
+     "seen": {
+      "ce": 6.781,
+      "cos_match": 0.126,
+      "cos_mismatch": 0.077,
+      "margin": 0.049,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6634
+     },
+     "held": {
+      "ce": 7.0817,
+      "cos_match": 0.178,
+      "cos_mismatch": 0.057,
+      "margin": 0.121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9487
+     }
+    },
+    {
+     "step": 20,
+     "seen": {
+      "ce": 1.4601,
+      "cos_match": 0.3016,
+      "cos_mismatch": 0.2642,
+      "margin": 0.0374,
+      "retrieval_top1": 0.375,
+      "ctx_pairwise_cos": 0.8776
+     },
+     "held": {
+      "ce": 3.4327,
+      "cos_match": 0.337,
+      "cos_mismatch": 0.2812,
+      "margin": 0.0559,
+      "retrieval_top1": 0.667,
+      "ctx_pairwise_cos": 0.9822
+     }
+    },
+    {
+     "step": 40,
+     "seen": {
+      "ce": 0.5293,
+      "cos_match": 0.3033,
+      "cos_mismatch": 0.255,
+      "margin": 0.0483,
+      "retrieval_top1": 0.25,
+      "ctx_pairwise_cos": 0.8124
+     },
+     "held": {
+      "ce": 2.9696,
+      "cos_match": 0.3281,
+      "cos_mismatch": 0.2637,
+      "margin": 0.0644,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9621
+     }
+    },
+    {
+     "step": 60,
+     "seen": {
+      "ce": 0.1595,
+      "cos_match": 0.3054,
+      "cos_mismatch": 0.2556,
+      "margin": 0.0497,
+      "retrieval_top1": 0.25,
+      "ctx_pairwise_cos": 0.7216
+     },
+     "held": {
+      "ce": 3.8567,
+      "cos_match": 0.325,
+      "cos_mismatch": 0.2731,
+      "margin": 0.052,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9181
+     }
+    },
+    {
+     "step": 80,
+     "seen": {
+      "ce": 0.1116,
+      "cos_match": 0.3305,
+      "cos_mismatch": 0.299,
+      "margin": 0.0316,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.7922
+     },
+     "held": {
+      "ce": 3.6485,
+      "cos_match": 0.3752,
+      "cos_mismatch": 0.2983,
+      "margin": 0.0768,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9826
+     }
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "train_s": 41.6,
+   "vram_gb": 2.68
+  },
+  "seed2_lambda_0.5": {
+   "log": [
+    {
+     "step": 10,
+     "ce": 1.42,
+     "cos": 0.3637
+    },
+    {
+     "step": 20,
+     "ce": 0.9088,
+     "cos": 0.6871
+    },
+    {
+     "step": 30,
+     "ce": 0.4193,
+     "cos": 0.6245
+    },
+    {
+     "step": 40,
+     "ce": 0.5878,
+     "cos": 0.6643
+    },
+    {
+     "step": 50,
+     "ce": 0.6729,
+     "cos": 0.7457
+    },
+    {
+     "step": 60,
+     "ce": 0.0309,
+     "cos": 0.8031
+    },
+    {
+     "step": 70,
+     "ce": 0.1541,
+     "cos": 0.7685
+    },
+    {
+     "step": 80,
+     "ce": 0.016,
+     "cos": 0.5664
+    }
+   ],
+   "eval": [
+    {
+     "step": 0,
+     "seen": {
+      "ce": 6.781,
+      "cos_match": 0.126,
+      "cos_mismatch": 0.077,
+      "margin": 0.049,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.6634
+     },
+     "held": {
+      "ce": 7.0817,
+      "cos_match": 0.178,
+      "cos_mismatch": 0.057,
+      "margin": 0.121,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9487
+     }
+    },
+    {
+     "step": 20,
+     "seen": {
+      "ce": 1.4719,
+      "cos_match": 0.5505,
+      "cos_mismatch": 0.4928,
+      "margin": 0.0577,
+      "retrieval_top1": 0.125,
+      "ctx_pairwise_cos": 0.8861
+     },
+     "held": {
+      "ce": 3.4893,
+      "cos_match": 0.5216,
+      "cos_mismatch": 0.5461,
+      "margin": -0.0245,
+      "retrieval_top1": 0.0,
+      "ctx_pairwise_cos": 0.9848
+     }
+    },
+    {
+     "step": 40,
+     "seen": {
+      "ce": 0.4986,
+      "cos_match": 0.6301,
+      "cos_mismatch": 0.5288,
+      "margin": 0.1013,
+      "retrieval_top1": 0.375,
+      "ctx_pairwise_cos": 0.7811
+     },
+     "held": {
+      "ce": 2.8541,
+      "cos_match": 0.5761,
+      "cos_mismatch": 0.5487,
+      "margin": 0.0274,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9413
+     }
+    },
+    {
+     "step": 60,
+     "seen": {
+      "ce": 0.1404,
+      "cos_match": 0.7144,
+      "cos_mismatch": 0.5867,
+      "margin": 0.1277,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.8146
+     },
+     "held": {
+      "ce": 3.6092,
+      "cos_match": 0.6247,
+      "cos_mismatch": 0.638,
+      "margin": -0.0133,
+      "retrieval_top1": 0.5,
+      "ctx_pairwise_cos": 0.9751
+     }
+    },
+    {
+     "step": 80,
+     "seen": {
+      "ce": 0.0243,
+      "cos_match": 0.7437,
+      "cos_mismatch": 0.6275,
+      "margin": 0.1162,
+      "retrieval_top1": 0.75,
+      "ctx_pairwise_cos": 0.8595
+     },
+     "held": {
+      "ce": 3.593,
+      "cos_match": 0.6568,
+      "cos_mismatch": 0.6679,
+      "margin": -0.0111,
+      "retrieval_top1": 0.0,
+      "ctx_pairwise_cos": 0.9772
+     }
+    }
+   ],
+   "gen": "say: Ouch, five tests. Want a stretch first?<|im_end|>\n<|endoftext|>",
+   "terminates": true,
+   "train_s": 33.7,
+   "vram_gb": 2.69
+  }
+ }
+}

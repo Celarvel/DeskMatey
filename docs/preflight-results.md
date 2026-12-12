@@ -21,7 +21,7 @@ Overnight unattended run of the pre-flight tests from `docs/research-preflight.m
 | P8 | Weight quants vs F16 (KL) | Q8_0 KLD 0.003 (PPL +0.04%); Q4_K_M 0.036 (+1.9%); **Q4_0 0.075 (+12.1%)**; multilingual: 0.0035 / 0.047 / **0.094 (+13.3%)** | Q4_0 loses ~2x Q4_K_M: QAT for Q4_0, or ship Q4_K_M |
 | P9 | Unsloth dry run, export path | **Pass**, end to end | export path proven |
 | P11 | OPD loop, 50 steps, Qwen3.5-2B stand-in teacher | **Pass**: no collapse | loop ready for Colab |
-| P12 | Persona vector, JEPA J0 | **Pass, easy test**: AUROC 0.997 on cat vs plain assistant; J0 trains and still terminates | drift curve is the useful result; gate needs subtler personas; J0 rerun with held-out measurements |
+| P12 | Persona vector, JEPA J0 | **Pass, easy test**: AUROC 0.997 on cat vs plain assistant; J0 trains and still terminates | drift curve is the useful result; gate needs subtler personas; **J0 rerun: gains on seen types only, no held-out transfer** |
 
 Not run here: P1 (Optiplex), P10 (API teacher pilot), P13 (Colab). P2 to P5 also need their real Optiplex numbers; the dev-PC numbers above are upper bounds on speed.
 
@@ -91,17 +91,26 @@ The student is 0.8B with LoRA r16 on the RTX 3050. The teacher is Qwen3.5-2B in 
 
 **JEPA J0**
 - CE + 0.5 x (1 - cos) on last-token states of situation and action views, through `FastVisionModel` with LoRA on vision and language, gradient checkpointing and response masking.
-- The loss trains and peak VRAM is 2.2 GB. Cosine rises from 0.10 to 0.5-0.73 without saturating, and generation still ends with `<|im_end|>`.
+- First run: the loss trains and peak VRAM is 2.2 GB. Cosine rises from 0.10 to 0.5-0.73 without saturating, and generation still ends with `<|im_end|>`.
 - Mechanics only, text views only. J1-J3 need the screen data, now available.
-- **Missing measurements, added to the script for the rerun** (`p12_persona_jepa.py j0`, writes `p12_j0.json`):
-  - Training cosine alone cannot tell learning from collapse, since 10 situation types map one-to-one onto 10 actions.
-  - **Held-out data:** CE and the measurements below on held-out items of seen types and on 2 situation/action types never trained.
-  - **Cosine:** matched vs mismatched action cosine, and the margin between them.
-  - **Retrieval:** top-1 retrieval of the right action among the 10.
-  - **Collapse check:** mean pairwise cosine of context states; values near 1.0 mean collapse.
-  - **Cost:** step time and VRAM for λ 0 vs 0.5.
-  - **Seeds:** 3 seeds per setting.
-  - **Pass for J0:** with λ 0.5, the held-out margin and retrieval beat λ 0 on all seeds; held-out CE is no worse than λ 0; pairwise cosine stays well under 1.
+- **Rerun with measurements** (`p12_persona_jepa.py j0`, `results\p12_j0.json`, 2026-12-12). Setup: 8 situation/action types for training, 2 types held out, 80 steps, 3 seeds, λ 0 vs 0.5, evaluated at step 80.
+
+| Metric | Split | λ 0 (seeds 0/1/2) | λ 0.5 (seeds 0/1/2) |
+|---|---|---|---|
+| Margin, matched minus mismatched cosine | seen types | 0.060 / 0.022 / 0.032 | 0.146 / 0.129 / 0.116 |
+| Margin | held-out types | 0.036 / 0.067 / 0.077 | **0.001 / -0.015 / -0.011** |
+| Retrieval top-1 among 10 actions | seen (24 items) | 0.17 / 0.25 / 0.13 | 0.38 / 0.25 / 0.75 |
+| Retrieval top-1 | held-out (6 items; 0.5 before training) | 0.5 / 0.5 / 0.5 | **0.0 / 0.5 / 0.0** |
+| CE | held-out types | 3.76 / 3.25 / 3.65 | 3.75 / 3.87 / 3.59 |
+| Mean pairwise context cosine | seen types | 0.75 / 0.91 / 0.79 | 0.81 / 0.83 / 0.86 |
+
+- **Most of the cosine rise is not specific.** With λ 0.5, the matched cosine reaches ~0.74, but the mismatched cosine reaches ~0.62. The earlier "0.10 to 0.73" mostly moved every context closer to every action.
+- **Seen types:** λ 0.5 learns a real margin, 2-5x that of λ 0, and retrieval improves on 2 of 3 seeds.
+- **Held-out types:** none of it transfers. The margin goes to zero or below on all seeds, and retrieval falls under the untrained 0.5 on 2 of 3. Held-out CE is about the same (worse on seed 1).
+- **Collapse:** no collapse beyond what λ 0 shows. Pairwise cosine stays at 0.8-0.86. The held-out contexts come from two templates, so their ~0.95 is high from the start.
+- **Cost:** no extra VRAM (1.9-2.7 GB for both settings) and about the same step time.
+- **Verdict:** J0 **fails** its held-out criterion. On toy data (8 types, batch 1, 80 steps), JEPA aligns the situations it trained on and does not generalize. That rules out nothing for J1, which uses real, varied screen and event data, but J1 must pass this held-out margin and retrieval test against λ 0 before JEPA stays in the plan.
+- The held-out sets are small (6 items), so retrieval moves in steps of 0.17.
 
 ## P7/P8 on the harness
 
@@ -126,7 +135,7 @@ Stock model, greedy decoding, prompt in the student's own template with tools, t
 | Q4_K_M | 42.7% | 12.0% |
 | Q4_0 | 50.0% | 9.7% |
 
-  Group accuracy is mostly driven by the OCR text; class accuracy is near zero. The vision gate starts from here.
+  Class accuracy is near zero. Group accuracy may come mostly from the OCR text (not tested: no image-only run). The vision gate starts from here.
 - `llama-server` with `--mmproj` writes one `ffcache*` WebP temp file per image into its working directory; run it from a scratch folder.
 
 ## Data prepared (no teacher)
