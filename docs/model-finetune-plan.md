@@ -10,7 +10,7 @@ Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives 
 5. Output contract (tools and actions)
 6. Languages
 7. Synthetic dataset
-8. Distillation and fine-tuning (8.1 JEPA research track, 8.2 multi-token prediction, 8.3 on-policy distillation, 8.4 quantization-aware training, 8.5 persona vectors)
+8. Distillation and fine-tuning (8.1 JEPA research track, 8.2 multi-token prediction, 8.3 on-policy distillation, 8.4 quantization-aware training, 8.5 persona vectors, 8.6 V2 audio research track)
 9. Export and runtime
 10. Gates
 11. Compute and budget
@@ -20,7 +20,7 @@ Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives 
 
 ## 1. What we are building
 
-DeskMatey is a Celarvel desktop pet: an animated character on the Windows desktop that chats, reacts to what the user is doing and roleplays a persona the user picks. The model is the pet's fast "System-1" brain. It runs locally, always on, in under 1 GB of RAM with the default Q4 build (section 9). It handles:
+DeskMatey is a Celarvel desktop pet: an animated character on the Windows desktop that chats, reacts to what the user is doing and roleplays a persona the user picks. The model is the pet's fast "System-1" brain. It runs locally and always on. The 0.8B build stays under 1.25 GB together with the app (section 10); the 2B and 4B builds trade memory for better chat (section 1.1). It handles:
 
 - personality and roleplay, in short replies of 1-2 sentences;
 - reactions to desktop events (window switches, idle gaps, failed builds, late nights);
@@ -31,6 +31,20 @@ DeskMatey is a Celarvel desktop pet: an animated character on the Windows deskto
 - recognising what is on a screen image: games and their state, code and errors, video, scrolling feeds, chat apps, work apps (section 7.3).
 
 It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, and it sees no image that did not come through BetterRecall (section 4).
+
+### 1.1 Versions
+
+| Version | Students | Role | Languages | Teacher |
+|---|---|---|---|---|
+| V1 | Qwen3.5-0.8B | desktop pet, default; reactions and one-liners | tier A | Qwen4-35B-A3B |
+| V1 | Qwen3.5-2B | pet that holds a short chat | tier A | Qwen4-35B-A3B |
+| V1 | Qwen3.5-4B | chat companion for daily use | tier A | Qwen4-35B-A3B |
+| V2 | Qwen3.5 9B and up | Live2D / Live3D character, long-term chat | tier A | a stronger teacher, chosen later (Q11) |
+
+- All students are Qwen3.5: one chat template, one tool format, one data pipeline, and a tokenizer that matches the teacher, which on-policy distillation (stage D) needs.
+- The current teacher (3B active) still clearly beats a 4B student; a 9B or 27B student would match or pass it, so V2 needs a stronger teacher and has its own budget.
+- Tier B languages are planned with no ETA (section 6).
+- V1 has no audio input. V2 hears the user through a transcription pipeline first, with native audio as a research track (section 8.6).
 
 ## 2. Decision log
 
@@ -69,19 +83,25 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 | Persona vectors: a drift gate, and `set_mood` driving runtime control vectors if they survive quantization (section 8.5) |
 | 2026-12-11 | Runtime caches the vision encoder output per BetterRecall capture and prunes visual tokens of older images (section 9) |
 | 2026-12-11 (research revision) | Tokenizers match (verified), so per-token OPD works. Teacher thinking **off** for all generation. Data target 40-60k samples. Stage A is a full fine-tune; stage B cut unless money is left. JEPA local only. QAT only if pre-flight P8 shows a real Q4 loss. Runtime mood control vectors and custom visual token pruning moved out of version 1. CPU only on the Optiplex. No Colab money before the pre-flight tests P0-P12 pass (`docs/research-preflight.md`) |
-| 2026-12-11 | Ship three GGUF builds from one checkpoint: Q4 (default, under 1 GB), Q8_0 (opt-in quality build, under 1.5 GB) and F16 (reference for evals and source for community quants) (section 9). TurboQuant weight types stay out: fork only, no 0.8B results |
+| 2026-12-12 | V1 students: **Qwen3.5-0.8B, 2B and 4B**, trained in that order on the same teacher data (section 1.1). Qwen only: Gemma 4 has no sub-1B vision model and its tokenizer does not match the teacher, which would lose stage D |
+| 2026-12-12 | V2: Qwen3.5 9B and up, for a Live2D / Live3D character and long-term chat, with a stronger teacher and its own budget (Q11) |
+| 2026-12-12 | Audio is V2 only: a whisper.cpp transcription pipeline first; native audio (Whisper encoder plus a trained projector into Qwen) as a research track (section 8.6). Grafting Gemma's audio encoder is rejected: it needs the same projector training and has no llama.cpp support |
+| 2026-12-12 | Languages: V1 and V2 train **tier A only**; tier B is planned with no ETA (section 6) |
+| 2026-12-12 | The 1.25 GB memory gate applies to the 0.8B only. 2B and 4B have no memory gate; their memory and speed are measured and published per build |
+| 2026-12-11 | Ship three GGUF builds from one checkpoint: Q4 (default; for the 0.8B under 1.25 GB with the app), Q8_0 (opt-in quality build, under 1.5 GB) and F16 (reference for evals and source for community quants) (section 9). TurboQuant weight types stay out: fork only, no 0.8B results |
 | 2026-12-11 (research revision) | Generation and training run in phases on Colab, not side by side: co-located training starves vLLM's KV cache |
 
 ## 3. Models
 
 | Role | Model | Licence | Notes |
 |---|---|---|---|
-| Student | `Qwen/Qwen3.5-0.8B` | Apache 2.0 | Causal LM with a vision encoder; hybrid Gated DeltaNet and attention layers; 201 languages [verified] |
+| Students (V1) | `Qwen/Qwen3.5-0.8B`, `Qwen/Qwen3.5-2B`, `Qwen/Qwen3.5-4B` | Apache 2.0 | Causal LM with a vision encoder; hybrid Gated DeltaNet and attention layers; 201 languages [verified] |
 | Teacher | `Qwen/Qwen4-35B-A3B` (and `-FP8`) | Apache 2.0 | MoE, 3B active; text, image and video input; 1M-token context; thinking modes off/low/high/xhigh [verified] |
 
 - **Published name:** decided later (Q2); the model card names the base ("a fine-tune of Qwen/Qwen3.5-0.8B, distilled from Qwen4-35B-A3B"). Upload only after the user approves the gate results, the same rule as BetterRecall.
 - **Tokenizer [verified]:** same vocabulary (248,320 ids; identical `vocab.json`, merges and added tokens). Chat templates differ: teacher generation uses the teacher's template; training data and OPD scoring use the student's template, sent to vLLM as token ids.
 - **Teacher size [verified]:** 56.8B total (35B MoE with 3B active, a 20B n-gram embedding, a 2B MTP head). FP8: ~40 GB on the GPU plus ~20.5 GB of host RAM for the offloaded n-gram table. Needs vLLM 0.36 nightly or the `vllm/vllm-openai:qwen4` image. Thinking at low or high loops on multi-turn tool calls (vLLM #72149), so generation runs with thinking off.
+- **2B and 4B [check in phase 0]:** same tokenizer and chat template as the 0.8B; vision, MTP head and layer layout read from each `config.json` before their runs.
 - **MTP head [verified]:** Qwen3.5-0.8B ships one multi-token prediction layer (`mtp_num_hidden_layers: 1`) that drafts the token after next; it shares the embeddings and output head (section 8.2).
 - **Only the hybrid layers' attention layers grow a KV cache.** The Gated DeltaNet layers keep a fixed-size state, so a 32-64K context costs less than in a pure-attention model [design, measure in phase 4].
 
@@ -143,15 +163,15 @@ Tool results can also be `unavailable` (no BetterRecall, IPC off, thumbnails off
 
 ## 6. Languages
 
-Qwen3.5 covers 201 languages [verified]. Decided 2026-12-11 (Q1): **every one of them gets training data, if the teacher can write it well.** Two tiers decide how deep the checks go:
+Qwen3.5 covers 201 languages [verified]. Decided 2026-12-12: **V1 and V2 train tier A only.** Tier B is planned with no ETA; until then those languages are kept only by the replay set (7.2). This defers the 2026-12-11 answer to Q1 (all languages).
 
 | Tier | Languages | Data | Gates |
 |---|---|---|---|
 | A, judged | about 30 large languages: en, vi, zh, ja, ko, es, pt, fr, de, ru, id, th, it, nl, pl, tr, ar, hi, bn, uk, ms, tl, cs, sv, ro, el, hu, fa, he, ur | own persona cards, event logs, screen questions, judged eval sets | every gate in section 10, per language |
-| B, covered | the other ~170 | every language at least 150 samples, more for bigger ones | language match, output parses, a 20-sample manual or teacher spot check |
+| B, planned (no ETA) | the other ~170 | later: every language at least 150 samples, more for bigger ones | language match, output parses, a 20-sample manual or teacher spot check |
 
-- **"If possible" check (phase 1).** The pilot writes 50 samples per language. A language moves to "replay only" (no new samples, kept by the replay set) when the teacher's output fails: wrong language or script, broken grammar on back-translation into English, or persona lost. The list of dropped languages goes into this doc.
-- **Size.** About 25k samples spread so every language gets its 150 minimum; the rest weighted to tier A, 40-60k in total.
+- **"If possible" check (phase 1).** The pilot writes 50 samples per tier-A language. A language moves to "replay only" (no new samples, kept by the replay set) when the teacher's output fails: wrong language or script, broken grammar on back-translation into English, or persona lost. The list of dropped languages goes into this doc.
+- **Size.** All 40-60k samples are tier A, weighted by language size; en and vi get the largest shares.
 - **Expectation (research revision):** fine-tuning keeps and exposes what pretraining knows; it cannot teach a weak language. Expect good persona quality in ~30-50 languages and usable language match in the tail.
 - The pet answers in the language the user writes in. Window titles and screen text in another language don't switch it.
 - Code-switching samples (vi+en, zh+en, ja+en, es+en, hi+en, tl+en, ms+en) are in tier A.
@@ -243,6 +263,7 @@ From each card the generator makes 2-3 training turns: the card itself, short qu
 - **Thinking.** Train with the chat template's thinking disabled. Unsloth's guidance to keep 75% reasoning samples applies when reasoning must survive; here it is meant to go [verified source, design choice].
 - **Against forgetting.** The replay share (7.2), a low learning rate, and WiSE-FT blending with the base checkpoint picked on the gates. The OCR fine-tune showed blending recovers lost general skill cheaply.
 - **Checkpoints** go to durable storage from the first step; dev and eval sets are fixed before training starts.
+- **Three students.** Stages V, A and D run per student, in the order 0.8B, 2B, 4B, on the same teacher data. The 0.8B passes its gates before the larger two start, so a recipe fix costs one small run. 2B and 4B are full fine-tunes if they fit on the 96 GB GPU (4B with an 8-bit optimizer), else bf16 LoRA. JEPA and persona-vector research run on the 0.8B only; QAT per size only if that size's P8 numbers ask for it.
 
 ### 8.1 Research track: JEPA
 
@@ -278,7 +299,7 @@ Neither result covers a 0.8B vision-language model, tool calls or roleplay. This
 | J2 | Add thumbnail→OCR and low→high views | local |
 | J3 | Motion: frames→next frame, on the scrolling and video states | local |
 | J4 | Pet data: situation→action JEPA during stage A; silence F1 and persona score | Colab, only if J1 wins |
-| J5 | Cross-language views; tier-B language match | Colab, only if J4 wins |
+| J5 | Cross-language views; tier-A language match | Colab, only if J4 wins |
 
 **Adopt only if** the JEPA run beats its pair by at least 2 points on the screen gates (J1-J3) or on silence F1 / persona (J4-J5), with no other gate worse by more than 1 point, on both seeds. Results, including failures, go in a findings table in this doc.
 
@@ -294,7 +315,7 @@ Qwen3.5-0.8B has a built-in MTP head that drafts one extra token, and llama.cpp 
 - **Plan [verified tooling]:** transformers drops the `mtp.*` weights on load; Unsloth's `FastModel.get_mtp_head` and `UnslothMTPTrainer` (PR #13719, merged 2026-10-15) retrain the head, and merged and GGUF saves then write the trained head (on 0.8B, llama.cpp draft acceptance rose from 0.68 to 0.74). Pre-flight P9 proves this end to end.
 - **Runtime risk:** llama.cpp MTP supports one request at a time, halves prompt-processing speed and has no published CPU numbers; on Vulkan it gives garbage. Pre-flight P4 decides whether version 1 ships with MTP on.
 - **Export:** the GGUF must keep the MTP layer (as `unsloth/Qwen3.5-0.8B-MTP-GGUF` does); check the converter output for the MTP tensors.
-- **Gate:** draft acceptance on the eval set at least the base model's MTP acceptance on its own outputs, and tokens/s on the Optiplex at least 1.2x without MTP; memory still < 1 GB (section 10).
+- **Gate:** draft acceptance on the eval set at least the base model's MTP acceptance on its own outputs, and tokens/s on the Optiplex at least 1.2x without MTP; 0.8B memory still < 1.25 GB with the app (section 10).
 
 ### 8.3 On-policy distillation (OPD, stage D)
 
@@ -328,6 +349,22 @@ A persona vector is a direction in the model's activations that matches a trait 
 
 Version 1 keeps use 1. Use 2 only if SFT visibly pushes the pet toward assistant-speak. Persona-vector extraction is tested on the stock model in pre-flight P12 (pass: the projection separates persona from assistant replies, AUROC > 0.8).
 
+### 8.6 V2 research track: audio input
+
+Not in V1. Qwen3.5 has no audio input, and an encoder from another model cannot be patched in as is: its output lives in that model's embedding space. Every route needs a projector trained between the encoder and Qwen, plus a fine-tune on speech data (the Ultravox and Qwen2-Audio recipe).
+
+| Route | How | Hears tone | Runtime | Status |
+|---|---|---|---|---|
+| Pipeline | whisper.cpp transcribes; text goes into the model as a user turn | no | works today | V2 default |
+| Native, Whisper encoder | Whisper encoder (frozen) + MLP projector into the Qwen embedding; projector first, then LoRA on the language layers | yes | llama.cpp's multimodal library already runs Whisper-style encoders (Ultravox, Voxtral) [check that a Qwen3.5 text model with a custom projector loads] | research |
+| Native, Gemma 4 encoder | same, with Gemma 4's audio encoder | yes | no llama.cpp support for a grafted Gemma encoder; would need our own code | rejected |
+
+- **Encoder size:** Whisper base (~20M encoder parameters) or small (~88M) [check]; MIT licence.
+- **Data:** FLEURS, Common Voice, CoVoST 2 for speech-to-text alignment, tier-A languages only [licences checked before use]; then pet samples where the teacher answers a transcript in character, with the audio as the student's input; a tone set (tired, excited, annoyed, whispering) labelled by the teacher from the transcript plus audio metadata.
+- **Student:** the 4B or 9B first; the 0.8B only if its memory gate still holds with the encoder.
+- **Adopt only if** native audio beats the pipeline on a tone and emotion eval by at least 5 points, matches it on transcription-dependent gates (language match, persona, silence F1) within 1 point, and keeps first-token latency for a 5 s clip under the pipeline's.
+- **Order:** pipeline ships first; experiments start after V1 is published, on a local GPU, then Colab only if the projector-only run shows a gain.
+
 ## 9. Export and runtime
 
 - Merge LoRA, keep the MTP layer, convert once to GGUF `F16`, then quantize to `Q4_0`, `Q4_K_M` and `Q8_0`; one `f16` vision projector (`mmproj`) serves every build. Three builds ship:
@@ -356,7 +393,7 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 |---|---|
 | Output parses (tool format, enums, argument types) | ≥ 99.5% |
 | Language match with the user's message, tier A | ≥ 98% per language |
-| Language match, tier B | ≥ 95% per language |
+| Language match, tier B (once tier B is trained) | ≥ 95% per language |
 | Reply length | ≥ 95% of `say` texts at 2 sentences or fewer |
 | Silence decision vs judge label | F1 ≥ 0.85 [design] |
 | Persona adherence, judged by the teacher, 1-5 | mean ≥ 4.0 and above the base model on every tier-A language [design] |
@@ -368,8 +405,9 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | General image captions (replay set) | within 2 points of the base model [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
 | General skills (replay eval, replay-only language spot checks) | within 2 points of the base model [design] |
-| Runtime memory, Q4 build + mmproj + KV cache + DeskMatey app code | < 1.25 GB resident together; may be reset for long-chat mode or 3D interactions |
-| Runtime memory, Q8_0 build, same setup | < 1.5 GB resident [design] |
+| Runtime memory, 0.8B Q4 build + mmproj + KV cache + DeskMatey app code | < 1.25 GB resident together; may be reset for long-chat mode or 3D interactions |
+| Runtime memory, 0.8B Q8_0 build, same setup | < 1.5 GB resident [design] |
+| Runtime memory and speed, 2B and 4B builds | no gate; measured on the dev PC (RTX 3050 and CPU) and published per build |
 | Q8_0 build vs F16 on the eval harness | within 0.5 points on every model gate [design] |
 | MTP draft acceptance, eval set (if P4 keeps MTP on) | ≥ base model's own acceptance [design] |
 | MTP speedup, Optiplex text turn (if P4 keeps MTP on) | ≥ 1.2x tokens/s vs MTP off [design] |
@@ -381,7 +419,7 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Latency, Optiplex, one `low` thumbnail (112 tokens) | image in to first token < 2 s [design] |
 | Latency, Optiplex, one `high` thumbnail (448 tokens) | image in to first token < 6 s [design] |
 
-The latency numbers are reset from pre-flight P1-P5 measurements of the stock model before training (a Haswell desktop with 8 threads runs the 0.8B at ~320 tok/s prompt and ~45 tok/s generation; the i5-7500 is slower).
+All model gates apply to every student; memory and Optiplex latency gates apply to the 0.8B only. The latency numbers are reset from pre-flight P1-P5 measurements of the stock model before training (a Haswell desktop with 8 threads runs the 0.8B at ~320 tok/s prompt and ~45 tok/s generation; the i5-7500 is slower).
 
 **Reference PC (Q5): the Optiplex**, Intel i5-7500 (4 cores, AVX2), HD 630 iGPU, no NPU, the slowest PC BetterRecall is tested on. Gates run with BetterRecall capturing at the same time, since they share the CPU.
 
@@ -415,10 +453,11 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 | Stage V + A, full fine-tune | 4-8 | 52-104 |
 | Stage D, OPD | 5-10 | 65-130 |
 | C, QAT, WiSE-FT, export, gates | 3-5 | 39-65 |
+| 2B and 4B: stages V, A, D, export, gates (~2.5x and ~5x the 0.8B time) | 12-24 | 156-312 |
 | Teacher loads, restarts, slack (20%) | 4-8 | 52-104 |
-| **Total** | **~24-48** | **~310-620** |
+| **Total** | **~36-72** | **~470-930** |
 
-- **Cap: 1,000 CU** (600 Pro+ + up to 400 pay-as-you-go; raised from 800 on 2026-12-11, approved). Room for a full rerun of A and D. If projections pass 950 CU, cut in this order: stage B (already off), C, shorter long-context samples, OPD prompts down to 10k.
+- **Cap: 1,000 CU** (600 Pro+ + up to 400 pay-as-you-go; raised from 800 on 2026-12-11, approved). Room for a full rerun of A and D. If projections pass 950 CU, cut in this order: stage B (already off), stage D for the 4B, then for the 2B (both fall back to A only), C, shorter long-context samples, OPD prompts down to 10k.
 - **Disk:** the teacher (FP8, ~60 GB) downloads with Xet (`HF_XET_HIGH_PERFORMANCE=1`) to local disk, not through the Drive mount; shards and checkpoints are written locally and copied to Drive in batches (750 GB/day upload cap).
 - **In parallel on the local PC** (free): own-capture sessions, data preparation and uploads, dev runs on the RTX 3050, JEPA and persona-vector experiments, GGUF tests of each Colab checkpoint.
 
@@ -436,7 +475,7 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 | 0 | Repo, plan, sprite and tool enums; pre-flight P0-P12 (`docs/research-preflight.md`): eval harness, Optiplex runtime tests, base-model baseline, Unsloth export path, OPD loop with a stand-in teacher, teacher pilot over an API | every pre-flight test passed or its plan change recorded |
 | 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, screen taxonomy and capture script, Colab smoke test (P13) | smoke test passes; throughput measured |
 | 2 | Own-capture sessions (local), screen labeling, full pet generation, dedupe, judge, eval-set freeze | ~60k screens and 40-60k pet samples, sources file complete |
-| 3 | Stage V, stage A (full fine-tune), stage D (OPD), optional C, QAT if P8 asked for it, WiSE-FT, all with the MTP trainer; persona vectors extracted; JEPA experiments local only | best run passes the model gates |
+| 3 | Per student (0.8B, then 2B, then 4B): stage V, stage A (full fine-tune), stage D (OPD), optional C, QAT if P8 asked for it, WiSE-FT, all with the MTP trainer; persona vectors extracted; JEPA experiments local only | each student's best run passes the model gates |
 | 4 | GGUF export, KV quant, memory and latency on the Optiplex, MTP on or off per P4 | runtime gates pass |
 | 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
 | 6 | Model card, user approval, Hugging Face upload | published |
@@ -455,7 +494,9 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 - **Q9.** JEPA: which variant ships, if any. Answered by the experiments in 8.1, not by a decision.
 - **Q10.** ~~Colab tier~~ Answered 2026-12-11: Pro+ for one month plus pay-as-you-go up to 1,000 CU; RTX PRO 6000 confirmed, H100 benchmarked against it.
 
-Still open: the model name (Q2) and the weights licence (Q4), both needed only at publish time.
+- **Q11.** V2 teacher (9B and up). Candidates: Qwen3.5-397B-A17B (open, Apache 2.0, same tokenizer, needs ~8 H100 on a rented machine) or a stronger open Qwen4 model if one ships. Qwen4-Max is API only and Alibaba's terms forbid training on it.
+
+Still open: the model name (Q2) and the weights licence (Q4), both needed only at publish time; the V2 teacher (Q11).
 
 ## 14. Sources
 

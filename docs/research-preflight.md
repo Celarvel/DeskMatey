@@ -83,7 +83,7 @@ Top-k caching is biased; top-100 matched full KD on training loss only; biased t
 - Gemma 3 QAT cut the Q4_0 perplexity drop by 54%; TorchAO recovered 32-67% of the loss across models, 36% on Llama-3.2-1B.
 - QAT only helps when the fake-quant matches the shipped format. Unsloth's schemes (`int4`, `int8-int4`, `fp8-int4`) are not llama.cpp Q4_0 or Q4_K_M, and Qwen3.5 / `FastVisionModel` support is unverified.
 - **Decision rule:** P8 measures the stock model's Q4_0 vs bf16 loss on our evals. Under ~1 point: skip QAT. Over: a short QAT (1-2k steps) with a symmetric int4 group-32 fake-quant that matches Q4_0, self-distilled from the bf16 model.
-- Q8_0 does not replace QAT: ~0.85 GB of weights breaks the 1 GB budget, so it ships only as the opt-in build next to Q4 and F16.
+- Q8_0 does not replace QAT: it ships only as the opt-in build next to Q4 and F16 (0.8B memory gate: 1.25 GB with the app).
 
 ### 3.6 JEPA
 - LLM-JEPA: loss `CE + lambda * (1 - cos(pred, target))` on last-token final-layer states; ~2x compute (cut with `jepa_ratio`); tested only at 1B and above; with LoRA it needs rank 64+ (r32 gave almost nothing). L2 and InfoNCE variants collapsed or underperformed.
@@ -120,8 +120,9 @@ All free except P10 (API, a few dollars) and P11 (the first Colab hour). Each ha
 | P6 | dev PC | KV quality: `llama-perplexity --kl-divergence` and long-context recall at f16, q8_0, q4_0 | q4_0 KV kept or q8_0 with shorter context |
 | P7 | dev PC | Base-model baseline with the P0 harness: persona, silence, tool format, screen taxonomy, languages; also the 0.8B GUI fine-tunes (Holo-3.1-0.8B, Sico-GUI-0.8B) on the screen set | the gap training must close; sets realistic gate numbers |
 | P8 | dev PC | Q4_0, Q4_K_M and Q8_0 vs F16 on the P0 harness; Q8_0 resident memory on the Optiplex | QAT needed or not; Q8_0 worth shipping as the opt-in build |
+| P8b | dev PC, RTX 3050 | Stock Qwen3.5-2B and 4B: P7 baseline on the P0 harness; Q4_0, Q4_K_M, Q8_0 vs F16 (KL); memory and tok/s on GPU and CPU; vision, MTP head and template checked in `config.json` | where 2B and 4B start; QAT per size or not; build sizes for the release notes |
 | P9 | dev PC, RTX 3050 | Unsloth dry run, 1k samples, LoRA: vision layers on, response-only mask covers image tokens, MTP trainer, merge, **GGUF with mmproj and trained MTP head**, loads in llama.cpp | export path proven end to end |
-| P10 | dev PC + API | Teacher pilot through an API that serves Qwen4-35B-A3B (provider terms checked; **not** Alibaba Model Studio, whose terms forbid training competing models): persona cards, 50 samples per language, judge prompts, screen cards on 50 images | prompts frozen, language drop list, sample length known; costs a few dollars, not Colab hours |
+| P10 | dev PC + API | Teacher pilot through an API that serves Qwen4-35B-A3B (provider terms checked; **not** Alibaba Model Studio, whose terms forbid training competing models): persona cards, 50 samples per tier-A language, judge prompts, screen cards on 50 images | prompts frozen, language drop list, sample length known; costs a few dollars, not Colab hours |
 | P11 | dev PC, RTX 3050 | OPD loop with Qwen3.5-2B or 4B as stand-in teacher; length, EOS and repetition logging; token alignment between template, tokenizer and scorer | loop runs 50 steps without collapse |
 | P12 | dev PC | JEPA (STP, then LLM-JEPA) and persona-vector extraction on the stock model, at small scale | JEPA stays or goes; vector separates persona from assistant (AUROC > 0.8) |
 | P13 | Colab, 1.5-3 h | Smoke test on the RTX PRO 6000 **and** the H100: real CU/h, teacher tokens per CU on the same prompt set (pick the runtime for generation and OPD), RAM >= 64 GB (n-gram offload), disk, vLLM nightly + FP8 teacher starts, no missing MoE-kernel warning, `--moe-backend triton` benchmark, `prompt_logprobs` memory, two environments (vLLM, Unsloth) side by side, Xet download speed | go / no-go for the paid run |
@@ -136,7 +137,7 @@ All free except P10 (API, a few dollars) and P11 (the first Colab hour). Each ha
 
 **API teacher for P10** (BazaarLink listing `qwen/qwen4-35b-a3b`, seen 2026-12-12):
 - **Listing:** US$0.06 input, US$0.36 output, US$0.003 cache read per 1M tokens; 1M context; text, image and video in. Last 24 h: 100% availability, 855 ms to first token, 88 tok/s per stream.
-- **P10 pilot cost:** ~11k requests (50 per language x 200 languages, plus persona cards, judge prompts and 50 screen cards). At ~2k input and ~300 output tokens each, that is ~US$1.5-2.5.
+- **P10 pilot cost:** ~2-3k requests (50 per language x ~30 tier-A languages, plus persona cards, judge prompts and 50 screen cards). At ~2k input and ~300 output tokens each, that is under US$1. Tier B is out of scope (planned, no ETA).
 - **Full generation:** the 59,875 prepared prompts at 40-60M output tokens and ~390M input tokens (the long-context rows dominate) cost ~US$25-45 uncached. That is in line with the OpenRouter estimate in section 6.
   - One stream at 88 tok/s would take ~190 h for 60M tokens, so the run needs ~20 parallel requests. The rate limits are not on the page.
 - **Terms check (2026-12-12).** The routes for Qwen4-35B-A3B, with their published terms:
