@@ -1,0 +1,26 @@
+[package]
+name = "matey-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "deskmatey"
+path = "src/main.rs"
+
+[features]
+production = ["matey-security/production"]
+
+[dependencies]
+gpui.workspace = true
+gpui_windows = { package = "gpui_ce_windows", version = "=0.3.0", default-features = false }
+gpui_ce_elements = "=0.3.0"
+betterrecall-ui = { path = "../../vendor/betterrecall-ui" }
+matey-core = { path = "../matey-core" }
+matey-runtime = { path = "../matey-runtime" }
+matey-security = { path = "../matey-security" }
+serde_json.workspace = true
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+
+[lints]
+workspace = true

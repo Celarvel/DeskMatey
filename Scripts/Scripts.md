@@ -1,5 +1,7 @@
 # Scripts
 
+`Test-All.ps1` is the Windows contributor handoff. It restores/builds, checks formatting, lints, runs unit/integration/security tests, launches native smoke tests, records performance samples and packages Markdown/JSON results with logs locally. See `../docs/app-build.md`. No model downloads or publishing actions.
+
 Each script gets a row: name, path, usage (max 3 sentences).
 
 | Script | Path | Usage |

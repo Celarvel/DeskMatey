@@ -1,0 +1,15 @@
+[package]
+name = "betterrecall-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gpui.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_Graphics_Gdi"] }
+
+[lints]
+workspace = true
+

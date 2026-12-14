@@ -1,0 +1,17 @@
+[package]
+name = "betterrecall-ipc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+zeroize = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_System_SystemInformation", "Win32_System_RemoteDesktop"] }
+
+[lints]
+workspace = true
+
