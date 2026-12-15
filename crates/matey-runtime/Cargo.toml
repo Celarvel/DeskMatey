@@ -1,0 +1,21 @@
+[package]
+name = "matey-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+matey-core = { path = "../matey-core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+betterrecall-ipc = { path = "../../vendor/betterrecall-ipc" }
+windows.workspace = true
+
+[lints]
+workspace = true

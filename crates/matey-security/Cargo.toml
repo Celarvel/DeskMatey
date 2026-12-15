@@ -1,0 +1,22 @@
+[package]
+name = "matey-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+production = []
+
+[dependencies]
+br-trust = { path = "../../vendor/br-trust" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2 = "0.11"
+
+[dev-dependencies]
+br-trust = { path = "../../vendor/br-trust", features = ["testkit"] }
+tempfile = "3"
+
+[lints]
+workspace = true

@@ -24,3 +24,21 @@ __pycache__/
 
 # Stray temp files from preflight runs
 ffcache*
+
+# Native app builds and local diagnostics
+/target/
+*.pdb
+*.dmp
+*.log
+*.jsonl
+/private-signing/
+*.pem
+*.pem.mldsa65
+*.key
+*.pfx
+*.p12
+*.seed
+/release-stage/
+
+# Internal knowledge notes; project documentation stays tracked.
+/Knowledges/

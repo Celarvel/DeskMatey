@@ -1,0 +1,1023 @@
+{
+  "schema": 1,
+  "upstream": "Celarvel/BetterRecall",
+  "commit": "e2bb9acf8eb2d709fdb3f478b1ec89ff26430e08",
+  "files": [
+    {
+      "path": "vendor/betterrecall-ipc/Cargo.toml",
+      "sha256": "b1a4b5b0e5204d94d0a083ccdad7daab318e534a4f8650c008846fa296c9feca"
+    },
+    {
+      "path": "vendor/betterrecall-ipc/src/cancel.rs",
+      "sha256": "81296208cee19bea3aec64eb4dcea514116706398cd99047a8b7da8147221d0b"
+    },
+    {
+      "path": "vendor/betterrecall-ipc/src/contracts.rs",
+      "sha256": "c6ff9fb8b79c7072998948780e8595f5830408731e60e6138364ff8344e66995"
+    },
+    {
+      "path": "vendor/betterrecall-ipc/src/ipc/pipe_client.rs",
+      "sha256": "e9d5657d19fc0bbe0c5581c620be10d1ec05d038bf5b2081b36e902e5fe17883"
+    },
+    {
+      "path": "vendor/betterrecall-ipc/src/ipc/pipe_stream.rs",
+      "sha256": "c9120963ed6dceeca822face578c669833a18d7436ea6039ccd72f8b5bce47e5"
+    },
+    {
+      "path": "vendor/betterrecall-ipc/src/ipc/process_info.rs",
+      "sha256": "66ef4bc2e7860628625120cded162a440909fd983f76e49b16a2c6478a910a12"
+    },
+    {
+      "path": "vendor/betterrecall-ipc/src/lib.rs",
+      "sha256": "2d4ba073e064f6f161f0f4f2d86e5fe7d8c6e540756d2a83dfee05dfba844b16"
+    },
+    {
+      "path": "vendor/betterrecall-ui/Cargo.toml",
+      "sha256": "4967f1fb7bc63cdd8744c375b96d0ac63474e590f81f0b788038b4d1527e3f90"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/breadcrumb.rs",
+      "sha256": "94491a6d7ceadaf05bc8974dd772f062326ce2c150615f548630958c7cb24454"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/catppuccin.rs",
+      "sha256": "7dd4028c9c9be0f091f81fe961365d539da20126c513c38604b950886ba04544"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/controls.rs",
+      "sha256": "4d21db762d605522da75f5b08deda9a3323e28316baa32a658bb1a9f41bd6021"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/icons.rs",
+      "sha256": "ff1d5843bb82daaed85f9bc62ed5bd84ff82fede7b56d9a8857eb61fab32f1b1"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/mod.rs",
+      "sha256": "5c30a907aa80ac8d3f315d4fe5a54640a8efdf162b6a798ce2d098402fb9ab75"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/nav_view.rs",
+      "sha256": "bb5f091c20d528e8f80ecdbd658a9a3f4d10c082ba96bcebc75a1872cb14ac4c"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/page.rs",
+      "sha256": "be00472226db3637463dc3167d64b89c30ed6f932b5518a0b6afe3b7a29d27b4"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/title_bar.rs",
+      "sha256": "3c011e2cfa1f37845f9498b3cc18fde5b40bbf5e41442a5472335d2596c122c3"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/tokens.rs",
+      "sha256": "e39e2d0b0591c8fc8f58d891bc078aa49353a39b4fcff74bfd4190a330c35424"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/fluent/typography.rs",
+      "sha256": "bed568a6312737569ae9fb79b55842dbc73d6eeefe2d8ebf12ccb33afb46b61a"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/lib.rs",
+      "sha256": "46c98bead56b13dd1dbbf5a460b16e42bf9fc781b77ac49853f980d8d910ab6f"
+    },
+    {
+      "path": "vendor/betterrecall-ui/src/motion.rs",
+      "sha256": "01c15140469cf53a17f7e5493330f0d1710b21bf334bcb12312ff7eeea952809"
+    },
+    {
+      "path": "vendor/br-sign/Cargo.toml",
+      "sha256": "2a8bb7a0ce33741726e1c729db83dd4bf615a7f4d45bad1c89e15cc3fb060e0f"
+    },
+    {
+      "path": "vendor/br-sign/README.md",
+      "sha256": "a34bad735bb5d9c0d8a623e50370091e05173c3d1608bf546abf2386d57dbc42"
+    },
+    {
+      "path": "vendor/br-sign/src/main.rs",
+      "sha256": "ef56b1b545819ee2c006629649618f7007bf22807f058808e945b150ab018b41"
+    },
+    {
+      "path": "vendor/br-sign/src/pq_keys.rs",
+      "sha256": "d040e74a009919e419f594712224a38517f463cc75fc074becc3fbda3d18c635"
+    },
+    {
+      "path": "vendor/br-sign/tests/k2_sign_tests.rs",
+      "sha256": "626d90bf7a14c4833578b32bcf37c96bdc18bc84ae81601d22d66a1ca09dd2d0"
+    },
+    {
+      "path": "vendor/br-sign/tests/pack_tests.rs",
+      "sha256": "81052f4ea0c67fad8487254e18c7fb929f24ec583debc450b1ff6d74c7ed20c1"
+    },
+    {
+      "path": "vendor/br-sign/tests/pq_cli_tests.rs",
+      "sha256": "5c04c1f9f92949b59be50358109fabaa839d0988b5bf22b6d43241b64d5541dc"
+    },
+    {
+      "path": "vendor/br-sign/tests/trust_cli_tests.rs",
+      "sha256": "934650e2975eba16c749947db0038657b5ee8246dd47dfb235387f3987c52178"
+    },
+    {
+      "path": "vendor/br-trust/Cargo.toml",
+      "sha256": "acbd7b75682492aae4b44bbaf55b6ae8f6481abcd89e69a2d3b0dcc99c170880"
+    },
+    {
+      "path": "vendor/br-trust/src/base64.rs",
+      "sha256": "594fa0ae2a9b7271b2b9a0d13b51ca3584c3e2f6d5f3d3170a9e173563f621d6"
+    },
+    {
+      "path": "vendor/br-trust/src/canonical.rs",
+      "sha256": "9d5c00ec3e7b76a665d828d6b102e08bc2a0feaa1df9a3afd1ccefa760fc1b07"
+    },
+    {
+      "path": "vendor/br-trust/src/lib.rs",
+      "sha256": "28586bfdd52b7f4c9b68ef0e499176d200cce1796484d5cd1b370d4192c9e1ee"
+    },
+    {
+      "path": "vendor/br-trust/src/pq.rs",
+      "sha256": "60da4ad2529492c0bf3544e7933f030d499cdae81fb58d673938967bf6a77eb1"
+    },
+    {
+      "path": "vendor/br-trust/src/testkit.rs",
+      "sha256": "1bcb8120a2f39e5da60cbc2c6ee3e71188c4d454453e5ab30f12aff740ce1ebd"
+    },
+    {
+      "path": "vendor/br-trust/src/time.rs",
+      "sha256": "49d484f39fa957d9b95dfc59f5430973a48d315a88b4a12b00cc1d53c66311c8"
+    },
+    {
+      "path": "vendor/br-trust/tests/chain_tests.rs",
+      "sha256": "59e69bdd4a23f1bb5f91805bebaa354cc17241a7cf9b530b75c8aa9d5f95ca15"
+    },
+    {
+      "path": "vendor/br-trust/tests/pq_chain_tests.rs",
+      "sha256": "221a1603ff5a41b0cac2338aced60095aa201ebf7ebdfce06d5e7a6c41658966"
+    },
+    {
+      "path": "vendor/gpui-ce/.cargo_vcs_info.json",
+      "sha256": "0fe85373e5096385e3801c352757ba073e188b705658b5502eb5911e420f7ab0"
+    },
+    {
+      "path": "vendor/gpui-ce/benches/focus_cleanup.rs",
+      "sha256": "e5f3d9e32f9d940ba50800a24e0807d0be53ae4fc0df67d805921b5cbfeeb48d"
+    },
+    {
+      "path": "vendor/gpui-ce/build.rs",
+      "sha256": "8eff51e24e06289869c9a45f30cd8372fd7d50ec28f7a1e3b6e54adde8c6aa01"
+    },
+    {
+      "path": "vendor/gpui-ce/Cargo.lock",
+      "sha256": "9ba047e19729027c91cee29a3fe9761777c56ee334d62303c1abd97a26ace8fe"
+    },
+    {
+      "path": "vendor/gpui-ce/Cargo.toml",
+      "sha256": "793138f5dc8a1324e453eddbdb7d31b44a2799087596bebbbd7ee831660a2a7c"
+    },
+    {
+      "path": "vendor/gpui-ce/Cargo.toml.orig",
+      "sha256": "4675e9f9a2d31a659dd6cca607c36e0b4417b347de2eeeb79dd799a843b7a487"
+    },
+    {
+      "path": "vendor/gpui-ce/direction.md",
+      "sha256": "5bce94d4d10b1b243113563c5909beac9b67f8a8f8e35fc3fdbd3df21db06c7c"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/comparison.md",
+      "sha256": "6b104f99921e4da9813943152fca140cc1bf453f4af14f5e4d68da3a9d0bf59a"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/contexts.md",
+      "sha256": "d3259bdaaec199d867fb50def9811c8a8891fbc35d805a95499535604b916e1a"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/elements.md",
+      "sha256": "2f5c3fa0048e3dab8e4228939aa640133e41d66a828b07c93ef67824e1af5a54"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/executors.md",
+      "sha256": "20ce77018c9bde374f6661773c789dcc13e9d43cbf20a8d2fd0f8e9d04e765fb"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/index.md",
+      "sha256": "06d67b2501b984c6b2b29f7dea00235c07c35ca5c4c02e717e864a5c196d581d"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/input-dispatch.md",
+      "sha256": "a332274a609bc5fb549f38ffff1e2ce3b8549ae5973ce6edfb99892ba9ce3667"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/layout-and-style.md",
+      "sha256": "8afd4d8bce62db3ef93b6413bf0c2a929ef3e141a4073f1381587b201e774d92"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/ownership.md",
+      "sha256": "6338f38cd185712dc1a84141ad498465a98aa53939455df9bc7926c5cdf46236"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/retained-rendering.md",
+      "sha256": "f7efe0736071b709b2ebf9a4e212222d1efb012acb7d3824fbea87f87d04891f"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/concepts/the-frame.md",
+      "sha256": "594405e5a5ac15a547d84c3cc17d43145667335493350a5b7cfc07fb11679f82"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/crate.md",
+      "sha256": "ea19b94b05215777f206198d4237c7bb1d4d87d1f27bd3ea5a02c4f30e72ecb6"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/design.md",
+      "sha256": "49c0e81f4d417e03b16aaba1731ac3fc6a94f0bf06f0e6025647c947d3b5ee3f"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/examples.md",
+      "sha256": "e257fd6876b99fb9d5459d53c008ae1d0f7d18aaf116127eb4b1f79a07a0d2ed"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/accessibility.md",
+      "sha256": "7bd1fd438be7bbba18558729513d2ba6a5122a35d195a9edcf28289c2440880b"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/animation.md",
+      "sha256": "e5f021c37a428bcde2e02338d988181b6e994015637a7a475f87a59245a5412f"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/async-work.md",
+      "sha256": "e61c4ad6a31588c0b9af96d540f659e4fc6721ce1829603e45b66b03efd696c3"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/custom-drawing.md",
+      "sha256": "5483a0b7f69cac31e87701e49dd3a017dff9426128d4cd5b109f2e6f4fb59e50"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/focus.md",
+      "sha256": "6854ff937026380f8ada826b090a05bc6316404e301a13d5a606334134f5db36"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/hot-reload.md",
+      "sha256": "a58363c1b6fb7b483b4fe26cf1895ea95f3ffc8f2de603f574143ee5cda6d75a"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/images-and-assets.md",
+      "sha256": "073daf32714cc4d746b3a4a7a65add1004827a52d2888c78bc335e011a57234b"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/index.md",
+      "sha256": "e8fefa51d31dfa250c62445aa3a371d40c6999f0c99c6ccdbbb9c3d64b9791aa"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/keyboard.md",
+      "sha256": "d3ec4f57035091fb5708872f650df862a9f9b65d526d381906d57bb3bb5ea742"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/lists-and-scrolling.md",
+      "sha256": "13ed99a0e16d3608ed610d7ea559659bdeb8b005e4b9656060656b25231dbc13"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/mobile.md",
+      "sha256": "35177ec1c167361d273412f902615cf01de3e0631afde8707ff86069fef49263"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/mouse-and-touch.md",
+      "sha256": "4381a96635847119ac1a2caf1e1cf982f503fd464797102c03707225b72071e7"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/performance.md",
+      "sha256": "17fb992e7cfeb45d627772bfd61f2b21bb81b283c2dbd9bd266b8e5930e097d0"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/platform-services.md",
+      "sha256": "9eebcb08a9f385bf37df8be52322f397740610af9449e25f8128f514f0eb3342"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/sharing-state.md",
+      "sha256": "26a972f68ed59e0915ed215e8dcb4e5fa2abaa157a4c929cf120569bcac0442b"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/start-a-project.md",
+      "sha256": "4669cd61e7c6b97ba97ee1c984154f4c4f20f303a90d92b7d90f6e8db951eedf"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/testing.md",
+      "sha256": "f4bb4747945b105129428487dbd3b9e716650158fc1d60c3d53767f7970f28e4"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/text-input.md",
+      "sha256": "cb5bf1d3684a5f463fd88a7039ec6d362f7652e68adfb4787b0ad975050ebcac"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/text.md",
+      "sha256": "b62ca9a9bb62bd28da207b3498c2f95cd4591ed57665ba9ee1a4750fc45c1a9d"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/troubleshooting.md",
+      "sha256": "9768c9dcaad30f28c22daef443b1585a36568f35fbf7a9fa1d84072d05f5bc2c"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/web.md",
+      "sha256": "32b17865a80e8af35326af87c2ea37f4a481838a239e1b589b961b0b3e6f5cb4"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/guides/windows.md",
+      "sha256": "4e8a00259524a18801974ecf42e537438ae2e5909c086b3754026c22d6d0546b"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/platforms.md",
+      "sha256": "b71b25bd502e5af45b50e6850ea75de881ebef6d9bd84fb9dbdf639f8d92bb26"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/1-hello-window.md",
+      "sha256": "6c1f2e3a88ff1b4665ad521e92145e48318119d72188ba309362b2db7f58cb00"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/2-state.md",
+      "sha256": "ee5f550496127b2ab13ac0b853c488eb846526fb353154c873f33a092c479ac1"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/3-layout-and-style.md",
+      "sha256": "ebfdd1d362cd56c943228767b5191bea77136e54315c3ca67a2c8d090b2eb753"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/4-text-input.md",
+      "sha256": "8b0adaad052bfde85404373a22768965a53d72613db8d22f2a934bc649b633f0"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/5-components.md",
+      "sha256": "53b9fa0c1120687e76088b95db00613efbb6b6b1a3895a88ce52dd27ea42b3ef"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/6-background-work.md",
+      "sha256": "868ff3540895675ed20aa328d867bc9c8ab1899bb70e471670306bc4eaaad5d9"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/7-polish.md",
+      "sha256": "ecbcb1386f8a06f91181cd28552c978b8702a458b164a87eb1b25afc2d432783"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/8-testing.md",
+      "sha256": "93613bbc7dbc81cbfefec6487fc43e6d3b5c246304ab50ffb363d5fd8315e85a"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/tutorial/index.md",
+      "sha256": "eacc94411e21ec5c149a22c0d88715b0874b9a0f4d7fce12fd22fb02f68df06d"
+    },
+    {
+      "path": "vendor/gpui-ce/docs/upstream.md",
+      "sha256": "8194d536fd0e3397c96221ef7452709e157ff2e334789ff8a898df272b9ea6fe"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/animation.rs",
+      "sha256": "7d4510509c3447b0097bb357c7bfabe220678c97c27d46e400aec3f6fe2eae18"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/assets/app-icon.png",
+      "sha256": "77453d98d46494b3b34b94aa863b686ea299e0190030a5c7ca5377b238332522"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/assets/arrow_circle.svg",
+      "sha256": "1dc122d8c7f8f346e6e7b838594f9718e5670fc32a5d5024aaa5e7f28a3aa8c8"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/assets/color.svg",
+      "sha256": "d0949465578c8223c7124ff1f66ce308e07e6eb303fdf26c2814715332d88f3b"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/assets/dragon.svg",
+      "sha256": "a66278ec0c72d70152ab05fc9dd122ad094a262d96fa6f61fba6b12e128e0e47"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/bench/data_table.rs",
+      "sha256": "b7b3e482d1a8d3fe5a426f43f6f87a8494532734c9ed74b5cd23f12500e02a56"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/bench/fonts.rs",
+      "sha256": "150804a20e31ecf9d82c9ae7d47fdc9cb5b7bc4ea306ff1ab4199dd597a23051"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/bench/paths_bench.rs",
+      "sha256": "434f36d1fb7ccda3ca7785d05bb16120a3bf72e7e68f8677cea7743e9aaf45fe"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/bench/pattern.rs",
+      "sha256": "3e9da352a964c1bebfd47deefdd1a4ba303da146138cf845f3f7a35722c4523e"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/bench/shadow.rs",
+      "sha256": "b1c7c46d062db87f3851d349467e43f13288188a656cd5d937836ba5aa6f2591"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/canvas.rs",
+      "sha256": "1c5c8612a5ddebd13b4a6c33e63e3ffc4e39313ebe49e1dd9e059769f17ad241"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/counter.rs",
+      "sha256": "567f4fee8f9ee8c293d33d3bc0d4aac1d8ee7c399e5510837bd55c9d47c41d9a"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/custom_element.rs",
+      "sha256": "e22c1aa32e154518c061a3b5c09e6f8935dc8d354d35effb8d2ef793e148b329"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/events.rs",
+      "sha256": "67583e322d6bfbe7c47545138869bcd8094ecd63178680708050c382ed99483e"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/haptics.rs",
+      "sha256": "132f0ec94ceb3138c8bd6e8233a3172f1d13816c1a61aa50bbbfdce4188f1a21"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/hello_world.rs",
+      "sha256": "a1d80eb03b856a9ce456144dd5ba04921a0a3a2af0e5e9f740c2bf55137fae8f"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/images.rs",
+      "sha256": "064629984e4f73a0f69831bd8768c694c466e59bd16ae234ce31681a987e170b"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/interaction.rs",
+      "sha256": "a9a04f8645ed87df25cf3daab15c587e8552ba4fd45611dd9dd446646fe460d1"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/keyboard.rs",
+      "sha256": "f382382d35c723badcf3decf4fb5d761aeb59cda5035e87b8336039e7d53be84"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/keyring.rs",
+      "sha256": "eb66a27557c4d94f01c12740f02e6037dc0c08f7b33645ace80bce10b34f7759"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/layer_shell.rs",
+      "sha256": "8c4abc58957a317326bc21e32824aedaba33091e078cad8f9dc314d3c5b6bcd6"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/layout.rs",
+      "sha256": "76aab72256bab6d7116780135fd4f317a17a5fb6d8c6b39e9e01dacb81cb24ce"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/list.rs",
+      "sha256": "ee5b318ed49552063a960e0b7a95151381a5f928034ecac0afb0fa7467f3b878"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/notifications.rs",
+      "sha256": "1b82a3db8950b7f52525efaf636f192355a474e41c8f018508d32269e1355d0d"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/styling.rs",
+      "sha256": "a3d99a81de64c509e6717fce3b8ae4c5705f91f0079636fb5adeec58a358aa05"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/tasks.rs",
+      "sha256": "16be60c4a02a41b0f72d3bb823867e1e5890e7be129b53a06e0358ab20139cc9"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/text.rs",
+      "sha256": "0a95ae432b5c5f8d188fc17d8f9eaa216ecd74e5f91845b674c41ce888f81e7c"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/text_input.rs",
+      "sha256": "0755485bd079b4db1e36682c3ae670d1bb6aaf190f4191d6af8eafba3ff2d771"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/todos.rs",
+      "sha256": "6520bfb4ff6d5261a4b77d26c40ac0321f7b361b065d7ad4f3f059a71e094624"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/toggle_headless.rs",
+      "sha256": "b6f670da83be16cfa7aa53fd83b1cd6e679ef3b8d2de940b930ef39deebcb79b"
+    },
+    {
+      "path": "vendor/gpui-ce/examples/windows.rs",
+      "sha256": "000ebc439b1e3bec93ae8f572f633a3a40c4520987fe1b005092d53f23e1f481"
+    },
+    {
+      "path": "vendor/gpui-ce/LICENSE-APACHE",
+      "sha256": "752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a"
+    },
+    {
+      "path": "vendor/gpui-ce/PATCHES.md",
+      "sha256": "8951fcdacf7b289a189bb20d64daf9043c0f16ad7984bf7de3c071e067b680e4"
+    },
+    {
+      "path": "vendor/gpui-ce/README.md",
+      "sha256": "aa29832fc987a765c0ab416a9e607dbea925eb222012df9e593033ea42d8574c"
+    },
+    {
+      "path": "vendor/gpui-ce/resources/windows/gpui.manifest.xml",
+      "sha256": "00bce21693c57d15d1a15f1d8814206d9dd80389bbf63ce5a8f3b364891232b6"
+    },
+    {
+      "path": "vendor/gpui-ce/resources/windows/gpui.rc",
+      "sha256": "eb3efc3b6af498552a0dd67f69d58e1a53e49155dfe90e4649478ec64dbd6af6"
+    },
+    {
+      "path": "vendor/gpui-ce/src/_documentation.rs",
+      "sha256": "3d7e53b9170e1ac038947bbdc88441a464169173a82d0997746a484afbf7eea7"
+    },
+    {
+      "path": "vendor/gpui-ce/src/action.rs",
+      "sha256": "2a894a5aa48d3aa3a97d9f02793bee77f1c2c9599e4e1e18a8651470c584de17"
+    },
+    {
+      "path": "vendor/gpui-ce/src/animated.rs",
+      "sha256": "bac408396858579c6919fccd0a73236b41cc64583c5bff9c07367c658bf52c1b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/async_context.rs",
+      "sha256": "2f236a460f5d0661f9ee60877dd4195558b6b2a0221f9ffe1fa46edb9cb501d1"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/bench_context.rs",
+      "sha256": "5507642143078a3bd2a9baef930aea0d7b63dddf022c973f585625b26d2cec48"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/context.rs",
+      "sha256": "d7b7abc4b3754734740c20f7037382970f44c3507c534a3970057d4b33380076"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/entity_map.rs",
+      "sha256": "a1247af84be27dc27f28f8620c9ba1d588818c3bc487c495cb7f69bd5972d528"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/headless_app_context.rs",
+      "sha256": "5cb255241c1fb39732d6c2fa71a67edbed5211c5e854dabfe27bd40a66b3346b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/test_app.rs",
+      "sha256": "6f21ceb08ef08723ab89f12b11b4d47ed8af9981e16ae284881011ceab02604e"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/test_context.rs",
+      "sha256": "173f5087531045648088bac33638744c3e7b3ad20402235a3cd2ee96121b5074"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app/visual_test_context.rs",
+      "sha256": "7a56b4060eb80043e2ecfeed958c02025bba60300265d6f56ba9f7c9c26c95d2"
+    },
+    {
+      "path": "vendor/gpui-ce/src/app.rs",
+      "sha256": "df9f8b031cbd5356cdb6781b4befb746c1d5b12dfff207389190770fb1ebf92c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/arena.rs",
+      "sha256": "73f87023e2d1c982c9f5e97be5e354f82bdb165d2e8c46a2b235f5ada315f704"
+    },
+    {
+      "path": "vendor/gpui-ce/src/asset_cache.rs",
+      "sha256": "aa149cd39b54208e582e9b2a2b0b28439af1997712702578369cbf5439708f31"
+    },
+    {
+      "path": "vendor/gpui-ce/src/assets.rs",
+      "sha256": "adffaac97a4737cf93ed9f883f8fbff0e14f5abb8ed17c6127695b8cdc8684fc"
+    },
+    {
+      "path": "vendor/gpui-ce/src/bench_metrics.rs",
+      "sha256": "4c7de67c7a24d3a1a634a3d20266148e0b5744ba6cb249c4f5df2a44d1efbed4"
+    },
+    {
+      "path": "vendor/gpui-ce/src/bounds_tree.rs",
+      "sha256": "75ea10ad1edffd5f97b4c380f91190e0cddd91bb17e93c0e4381796a099d21ef"
+    },
+    {
+      "path": "vendor/gpui-ce/src/color.rs",
+      "sha256": "696ed9416df9ce6730d7df65b7c90ceeec58c9c673edb31bb8be191941fe16e8"
+    },
+    {
+      "path": "vendor/gpui-ce/src/colors.rs",
+      "sha256": "0342cfad209d932bf8d3b74fab2ade8b4584151b6f49f7c95f7aabc0cc60f809"
+    },
+    {
+      "path": "vendor/gpui-ce/src/debug_overlay.rs",
+      "sha256": "76741766e2889030872c6c49fb3c390e9e7d838f61abcac7e1f071e588fab22a"
+    },
+    {
+      "path": "vendor/gpui-ce/src/element.rs",
+      "sha256": "eb3f2d4fa40cf5b140db5a9075d896d44dcd47fe8c745059ca9054f384a31a04"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/anchored.rs",
+      "sha256": "50b2776ef403d12558579552664fa8f318759184365000314af8b5b8432c39b8"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/animation.rs",
+      "sha256": "305b9229d512608470357c79c926b8cc3912e27cfb81e2c9a335edb75c6fa8ea"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/canvas.rs",
+      "sha256": "f43c639ac7b68fda5aa256d93729f4463d72c6e1875e076d3059167dcbd06f14"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/container_query.rs",
+      "sha256": "5d0e5707d5b4761433cf23087f52bd5bcdbca7c4eff2e1501b1eb9134a41ef59"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/deferred.rs",
+      "sha256": "d476e3b952ea85660851e02f49535eb4cebad57c80b38d67a59d46cd9b65164e"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/div/inline.rs",
+      "sha256": "c07da5d22f4412affa45b4e5fcb11f04049b061d6bb1b95a18c5cb2256bba060"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/div.rs",
+      "sha256": "118c89ca512341e074a424622ebda695904a65636a9dcb4710cbd71240092ea1"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/image_cache.rs",
+      "sha256": "50faa0c34456138d41c034edc8405da4d5ec2784dff3399bd2cd9c3d82403780"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/img.rs",
+      "sha256": "82d255aa8421d1e841ecdc6e8701718a3f877f2bd2e1624811df27b2c1c94dd5"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/list.rs",
+      "sha256": "0061e1286131f91c8251cf451fff58c3b9d3a473d992197175daecbe015ed5aa"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/mod.rs",
+      "sha256": "447ab5d960591744b9f193bbf9af562b5fbf9d8fd156e179584031e6f464d632"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/surface.rs",
+      "sha256": "f435392ac34e1f03c9bc26714e2af61ba214770c67fe8f8d09a0af1dcc1b0ed3"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/svg.rs",
+      "sha256": "19e51950f4ed0c894a91bdba80c0371758b72d8062596a61f295e7c047d2aeea"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/text.rs",
+      "sha256": "152a62054f6448b5985e702cd9cbb7a84bf2c899a2a767a2754d1879844309ba"
+    },
+    {
+      "path": "vendor/gpui-ce/src/elements/uniform_list.rs",
+      "sha256": "3b4d67b2f2a767cc6de69b738b3884e62f8fd09bf40b8bfdaf977e725d544297"
+    },
+    {
+      "path": "vendor/gpui-ce/src/executor.rs",
+      "sha256": "3199664cc4524350e23b521ad72c106ecbc8d9794ac33820aa01f8b05407bd6b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/geometry.rs",
+      "sha256": "a46f6e9d1c071cfdb4463b2a07370c369caa1a58f2f42e1f2cd546ec29eb9fc1"
+    },
+    {
+      "path": "vendor/gpui-ce/src/gestures.rs",
+      "sha256": "258196cc704c9be8d4e19ec2122161127d374fad9e97b02b05e1f31718c524c6"
+    },
+    {
+      "path": "vendor/gpui-ce/src/global.rs",
+      "sha256": "fdd3e8926ef052c4db1847a93997279e3629ffc33767a82ea7c184b1d4fb04b3"
+    },
+    {
+      "path": "vendor/gpui-ce/src/gpui.rs",
+      "sha256": "c4fcd7e3ea2ad888b4c816a9d5f836602bf670ed20c5e0ff13cb133da6917481"
+    },
+    {
+      "path": "vendor/gpui-ce/src/http_client.rs",
+      "sha256": "29baa8e5794dfad0079fc7a6c1d5948cdd6d8d13c859ed95afe4438e2bebda1c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/input.rs",
+      "sha256": "5d3da4c4b79e561680405dd1bfabc41c137d7bd50ad46a4f3c5b2160532a2393"
+    },
+    {
+      "path": "vendor/gpui-ce/src/inspector.rs",
+      "sha256": "332b88e55c14de8b9825fffc552d5c9cc911e05c12c33e5489c4f769cd9e9ee3"
+    },
+    {
+      "path": "vendor/gpui-ce/src/interactive.rs",
+      "sha256": "9c5b621f752b736db16e8fb8ecbd842e886771bca33202f425003d22ec67edf9"
+    },
+    {
+      "path": "vendor/gpui-ce/src/key_dispatch.rs",
+      "sha256": "247ad7687c7ec66f13284dd7347694f6a58af64d670882cb6a08728b303c43ed"
+    },
+    {
+      "path": "vendor/gpui-ce/src/keymap/binding.rs",
+      "sha256": "ddcfdf44590550a5537acaa3288d0308a3a21e0ee534aba77a290e4242917811"
+    },
+    {
+      "path": "vendor/gpui-ce/src/keymap/collection.rs",
+      "sha256": "b356ea6f819cb9ce849406f2e30d5a0be9350991d8793c0df20a055436352469"
+    },
+    {
+      "path": "vendor/gpui-ce/src/keymap/context.rs",
+      "sha256": "ef1495b534adc6dadc54a1be741af0b09fc7aec67d33eb8f8cd7edd3a5d85e8c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/keymap.rs",
+      "sha256": "9d6892d954723c68c13da3b4277b4c3d7abdb6911d913049118f7fe5f47f439c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/lerp.rs",
+      "sha256": "58f7eff128e7c7b1018d6523fa4544f448fb82d2523d61adc6b39ba6a2b636de"
+    },
+    {
+      "path": "vendor/gpui-ce/src/motion.rs",
+      "sha256": "97fb298f298ee505789bb02dbcdd9e38500a0136adceee0e4bccecb2b8a0c62f"
+    },
+    {
+      "path": "vendor/gpui-ce/src/path_builder.rs",
+      "sha256": "95e1d8561c5ffc5d7e1bfb6a51e4db015b797efb822515a447fc0d1653dd48e7"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/app_menu.rs",
+      "sha256": "3191619d469894ccf53a72cb2470040de7dd139538bfa56c1f22ecb3d710f6dd"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/keyboard.rs",
+      "sha256": "54acf7f2b255a44f1417ea3fb12d3542a4c286faa5526307e6b479a4032182f7"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/keystroke.rs",
+      "sha256": "4ea911a19902fe8d3632e136ac0835625d6589d4af493050c834992546b4063c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/layer_shell.rs",
+      "sha256": "1631b8024f519a2e83de8ee334a46b39942ca629800dd21e2edf942fa7df10f5"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/popup.rs",
+      "sha256": "7b5fcd6276c9c9f6aef63d78e4b1feb5afeee5d9cdeb24bdd2bc0264867d2d8a"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/screen_capture/windows.rs",
+      "sha256": "208357bed9e3742457740b785759955f622275754fbd6d58145dd703738a3eda"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/screen_capture.rs",
+      "sha256": "ee92e02c0445728230b587eae9599eee3d4c77c78d8e8a823f407dba4c7761fc"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/test/dispatcher.rs",
+      "sha256": "d63a3c11c60e2505af9b31d39219f55813f85594408d884825399981a3cbc9fc"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/test/display.rs",
+      "sha256": "52b471ea6a58758e48ddd91e2e4414b83c469b1c7a0d3d792465e75c62420724"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/test/platform.rs",
+      "sha256": "5576a38ddb292d44aa6bd49bf9f9390a186fd3e6cf4eb653874ceb1f2e8e0531"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/test/window.rs",
+      "sha256": "c962593829c3c7c0681e5cd4a113552b92780cb4c2a253133ec11e07810b5701"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/test.rs",
+      "sha256": "52861874bfdd1433728d61bd7be3a40b1f8c27aae4e4cc9d31b311ef13bda994"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/threaded_dispatcher.rs",
+      "sha256": "840bdc5beee8394e190a6c086876f0acade858e1b624951faa8258c7d3802acb"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/visual_test.rs",
+      "sha256": "d63f7d3b664b08790c4041d8a0a2e7c46e32233c1ee2299b29bd5759b8faca0b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform/windows_screen_capture.rs",
+      "sha256": "90eadfd42f0fc95dfaea57c685fbb502410287854fb7c484189976330a737b80"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform.rs",
+      "sha256": "d35ed8a6a33607eabbc69211e69f6d5c5afcbc27b09d58ac703d6547617b8b01"
+    },
+    {
+      "path": "vendor/gpui-ce/src/platform_scheduler.rs",
+      "sha256": "d273f67787c536202258851828c6d46de47da3a79dafe4cd637b20a20197eaeb"
+    },
+    {
+      "path": "vendor/gpui-ce/src/prelude.rs",
+      "sha256": "cbbef2e02b205044bb46dbe0e5353af35dfa466bcecb45078947994958ef133d"
+    },
+    {
+      "path": "vendor/gpui-ce/src/profiler/actions.rs",
+      "sha256": "f9aaf339ecf51f637223c6f82625874e8f5850b6e267cadc0b36d8e721ff5fd3"
+    },
+    {
+      "path": "vendor/gpui-ce/src/profiler/hang/monitor.rs",
+      "sha256": "4000e36cea97480ee811dcf4c1839b0d8ca78fc61d885a38dd02f8c84030fa53"
+    },
+    {
+      "path": "vendor/gpui-ce/src/profiler/hang.rs",
+      "sha256": "dadb3a7da5fdb53983403595cf057a782e189394cd34ef7b754cf0531eec21a7"
+    },
+    {
+      "path": "vendor/gpui-ce/src/profiler/journal.rs",
+      "sha256": "ec9eac196c0a7d7e7b62005baf194eced4ffc68c6deaa71bd62dcb57df5a28f5"
+    },
+    {
+      "path": "vendor/gpui-ce/src/profiler.rs",
+      "sha256": "e56c9609bb296b5777f61202b8d378447fac8e2741920fa3c99665e38fd3ff4c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/queue.rs",
+      "sha256": "1e13621159be0026963f1f6d1de4134b01fd156a7a5670b79f7ac66d075ee92b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/randomized_element_tree.proptest-regressions",
+      "sha256": "d08414746b30ba9556281166124ded03da8a603ca321481630d4485bd3e0b18b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/randomized_element_tree.rs",
+      "sha256": "99aa0ffa6dcd002db55c5e55f77a4a414ca25a7065d8f3a43d725d9575b8f72b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/resize.rs",
+      "sha256": "7d74217256ce3f686eec8abc062bc3b1b83bccdc05e26d9cd6d79316cd10465e"
+    },
+    {
+      "path": "vendor/gpui-ce/src/scene/abi.rs",
+      "sha256": "6242df087008979902c400cead7dd9c4759acc5f9509fafdae9700d79d142b39"
+    },
+    {
+      "path": "vendor/gpui-ce/src/scene/plan.rs",
+      "sha256": "1e87ad9d192b1e01d834baa9df6fef05e48cda9070fe1a7b60776d5caf7ee128"
+    },
+    {
+      "path": "vendor/gpui-ce/src/scene.rs",
+      "sha256": "87f988a7a717d3f3f08ea9400fa7a5c21cee2fdb27e720c40c0e3729cb9c56ee"
+    },
+    {
+      "path": "vendor/gpui-ce/src/seeds.rs",
+      "sha256": "5ee929b48bf3f5b0fa6ba0dd99cb87371ba4dfcf0c09814494b3af3b4fd5971c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/shared_uri.rs",
+      "sha256": "4659ecf2f438c737542398d420071756d437c03dde8bfab977d54d0be12dd71f"
+    },
+    {
+      "path": "vendor/gpui-ce/src/spring.rs",
+      "sha256": "45dde3362dba4269ed8865c68fcd0d3d68869c1a909e08464ceeb6883c1c3bd9"
+    },
+    {
+      "path": "vendor/gpui-ce/src/style.rs",
+      "sha256": "df85e46fd5b26e9d27adec74e50b26f07aa3c72a548c92e7331a742cdf1b8242"
+    },
+    {
+      "path": "vendor/gpui-ce/src/style_transitions.rs",
+      "sha256": "5564ec01a18b602d839bd41efb1d4594a589eae5a1d1598ed5af4612b7fe1a74"
+    },
+    {
+      "path": "vendor/gpui-ce/src/styled.rs",
+      "sha256": "a7093925321e2e4239f08b36dd0094e924d8d51940704a8ed9e04b7acdc6cf82"
+    },
+    {
+      "path": "vendor/gpui-ce/src/subscription.rs",
+      "sha256": "d5170c13ccb4f62b6cd6e47f610490670663f5161f8b8c800975c8df12ed83fe"
+    },
+    {
+      "path": "vendor/gpui-ce/src/svg_renderer.rs",
+      "sha256": "fd820680712f27e6168cb3b67570c480ce79efc2c97d535382cc78b6b035298c"
+    },
+    {
+      "path": "vendor/gpui-ce/src/tab_stop.rs",
+      "sha256": "0c14aec0196ad632601015e166dfcd3df72228292646120bbc3857c3631cd680"
+    },
+    {
+      "path": "vendor/gpui-ce/src/taffy.rs",
+      "sha256": "6cf560764dbacc8f4d3ad203121c4ac3bf02b500da8734631d80c69753cdb4b0"
+    },
+    {
+      "path": "vendor/gpui-ce/src/test.rs",
+      "sha256": "23e68865e73d258b9142b31f52e4a49bd61b75db93bf0a2d23dcc6e505ace32a"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font.rs",
+      "sha256": "97f144bc3a20b42fae2fe070a2376577bd7a670f0eca4115bc09dc61508e2364"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font_fallbacks.rs",
+      "sha256": "503d061aa7d61513849a6899a8ae820b5d55ff4ea487917be2fe7693c92897c1"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font_features.rs",
+      "sha256": "5f676b27b40eba1e6b04cded04748f2c0959895e28e371d488c0951619b9f2c1"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font_metrics.rs",
+      "sha256": "a6c0ccc6b0143c8b06995d9d58f1efb2f8fe5dd8977a58a051149c6ed33a2384"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font_style.rs",
+      "sha256": "67abbbda2468b788b2928715bfdce13e2ae90e3ace535b128b2240015f8bae13"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font_weight.rs",
+      "sha256": "f270f0207b0f65354b3fbb52bb5467cc1c238b67432f8e68af2c38679ce14971"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/font_width.rs",
+      "sha256": "c5a1351572483e30739b393f966b89e3cbd14f7edda437e00258bd41c8ebba85"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/glyph.rs",
+      "sha256": "b90646d0627da5812dc7b940115a5f8efb0a2b2addb272c635425a611a44443b"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/inline.rs",
+      "sha256": "86ca6e9b5414d7533d43356bc60a8ab23f07f82e4f8ca6c3615b43f502a505af"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/line.rs",
+      "sha256": "8212ec81461e18690a694c8e0414d55a8ca87c9db1e2ccd5a2926560489b51f7"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/line_layout.rs",
+      "sha256": "f7854d46f9c3848bb17f9ac2eef702b62cd3f5e25af287dccde95da86fb319b0"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/mod.rs",
+      "sha256": "bb703d837b7187b5b328b5b8b343cf56b6c5e6c3a350f1da467c166b0454ad3e"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/raster.rs",
+      "sha256": "c3427b0fc08e264ce54cf39323b24c9e82edb3dadefd8ca15abaa819466efd92"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/text_color.rs",
+      "sha256": "a4e46af99253b0e95e4561aae77ab96e3e53588e1eee914c4f0f5b019bb98e6e"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/text_layout.rs",
+      "sha256": "bfe3dd50a6f1bd53a91cb8ee28ebbfb7fccb0c7e48326b447eb2514b901cf521"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/text_run.rs",
+      "sha256": "1a6d648c12e30e0622ad3f77cc4469dccbd110fa2cc265d46742f761e40aa618"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/text_system.rs",
+      "sha256": "7e5dae3edf26724376fa29faecc8897ad2426987920f4ed23a5a7b3a713f8218"
+    },
+    {
+      "path": "vendor/gpui-ce/src/text_system/window_text_system.rs",
+      "sha256": "eec7efbf8162af2265228ad7c5bc5533642d8b3c8963fdda1e7e440f46e626f5"
+    },
+    {
+      "path": "vendor/gpui-ce/src/transition.rs",
+      "sha256": "e8223ce7aa776f9d5477f2ff8dfacd4406f4205bea13bf0c167badb7339595b2"
+    },
+    {
+      "path": "vendor/gpui-ce/src/util.rs",
+      "sha256": "080b4da701208bba8ab5ec426a9d34c74ec3c32101f375ecee6dfd13bb1e63f4"
+    },
+    {
+      "path": "vendor/gpui-ce/src/view.rs",
+      "sha256": "7272365e15125b301971596a49204af1101abab029b2d53174377614ba955340"
+    },
+    {
+      "path": "vendor/gpui-ce/src/window/a11y/debug.rs",
+      "sha256": "9f00d25d6b662110d06f7a790c974572604a0e0da7c338e6a0aacc826df6f0e2"
+    },
+    {
+      "path": "vendor/gpui-ce/src/window/a11y.rs",
+      "sha256": "ad836f91153d15dbe456ad2b32a0d1f04846c607f7ee5af7656715a29887f3eb"
+    },
+    {
+      "path": "vendor/gpui-ce/src/window/pointer_tests.rs",
+      "sha256": "17e5e0c00d16ee42abc20f58d3cb7da7cb9546a76fe311d3e0052b4ef2b03c4a"
+    },
+    {
+      "path": "vendor/gpui-ce/src/window/prompts.rs",
+      "sha256": "05a40ed6584ea0d4c7f715d379f2a89da1a4250119debd913f3ffaa90efa8871"
+    },
+    {
+      "path": "vendor/gpui-ce/src/window.rs",
+      "sha256": "22315b6b31bcf46df8293803b4099f1779c77286cef5c7d44689f8a15a693d4e"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/action_macros.rs",
+      "sha256": "47b69024f403feb6cb63c9990a6993b8582856146f5a6ae16984714321956a84"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/derive_context.rs",
+      "sha256": "ccd3cb12a701a0a6135557b0e67bd3ddd420d83b9827a22e6ee95dc98fb65a0e"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/derive_element_traits.rs",
+      "sha256": "4b7736fe7bc74c4c5d5e2e624d6f864e79c5e6a732a9762fee39bd48e8df2b3c"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/derive_inspector_reflection.rs",
+      "sha256": "edda39d7ed2100ee1031d9ac72e742d3e4acd05b9f8c93a361b9cf9f3d15879d"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/fixtures/exif-orientation-rotate-180.jpg",
+      "sha256": "cb6c28e3e6065d62790ba38662d14f3f1510180375cacba18547720e8b48d9d5"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/render_macro.rs",
+      "sha256": "b39af0c2202a5f895607dee76f776a9def85a1c04ab591906e43cfd2d4a5cfbe"
+    },
+    {
+      "path": "vendor/gpui-ce/tests/renderer_source_audit.rs",
+      "sha256": "1aa358fe8602f63dc4366070f8d940d63978f0fc9c013e313e56fc7481a5281c"
+    },
+    {
+      "path": "vendor/UPSTREAM.md",
+      "sha256": "0f974cc8b5ccb3fa05f4860cd7db85ef84fe9e4fc9681ecb1af6c7173a45bd3e"
+    }
+  ]
+}
