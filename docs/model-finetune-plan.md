@@ -36,13 +36,13 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 
 | Version | Students | Role | Languages | Teacher |
 |---|---|---|---|---|
-| V1 | Qwen3.5-0.8B | desktop pet, default; reactions and one-liners | tier A | Qwen4-35B-A3B |
-| V1 | Qwen3.5-2B | pet that holds a short chat | tier A | Qwen4-35B-A3B |
-| V1 | Qwen3.5-4B | chat companion for daily use | tier A | Qwen4-35B-A3B |
+| V1 | Qwen3.5-0.8B | desktop pet, default; reactions and one-liners | tier A | DeepSeek-V4.1-Flash (data); Qwen4-35B-A3B (stage D only) |
+| V1 | Qwen3.5-2B | pet that holds a short chat | tier A | same |
+| V1 | Qwen3.5-4B | chat companion for daily use | tier A | same |
 | V2 | Qwen3.5 9B and up | Live2D / Live3D character, long-term chat | tier A | a stronger teacher, chosen later (Q11) |
 
-- All students are Qwen3.5: one chat template, one tool format, one data pipeline, and a tokenizer that matches the teacher, which on-policy distillation (stage D) needs.
-- The current teacher (3B active) still clearly beats a 4B student; a 9B or 27B student would match or pass it, so V2 needs a stronger teacher and has its own budget.
+- All students are Qwen3.5: one chat template, one tool format, one data pipeline. Their tokenizer matches Qwen4, which on-policy distillation (stage D) needs; DeepSeek's does not, so DeepSeek writes the data and Qwen4 only scores in stage D.
+- V2 (9B and up) needs a teacher clearly above the student; DeepSeek-V4.1-Flash may already be one for the data, Qwen4-35B-A3B is not for stage D (Q11).
 - Tier B languages are planned with no ETA (section 6).
 - V1 has no audio input. V2 hears the user through a transcription pipeline first, with native audio as a research track (section 8.6).
 
@@ -90,6 +90,12 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-12 | Persona drift fix (pre-flight P12: the base model loses about half its persona projection by turn 4): long-chat data trained on every turn, stage D rollouts from mid-chat, a short persona reminder rebuilt at the bottom of every prompt, trimming that drops off-character replies first, and a 40-turn drift gate (sections 7.2, 8.3, 9, 10) |
 | 2026-12-12 | Tone (section 7.5): humorous, action-based reactions ("Damn." then "Well, that's a pain in the ass."); censoring lowered to mild swearing and gamer slang, chosen by context (clean for academic, work, calls); multi-turn chat with `say` only, no extra actions |
 | 2026-12-12 | Release hold: no model weights leave private storage until the DeskMatey app (Rust) is done, polished and released, so other AI-companion projects cannot ship our model first. Then every build is released publicly and free; any project may use it under AGPL-3.0 (section 12.1) |
+| 2026-12-17 | **Data teacher: DeepSeek-V4.1-Flash-1214** over DeepSeek's API, non-thinking, off-peak, for persona cards, pet samples, screen cards (it has vision) and the judge. No Pro model (Flash is ahead of Pro). DeepSeek's terms allow training other models on its outputs, including distillation. Qwen4-35B-A3B stays only as the stage D scorer, run when GPU money is available. The P10 teacher pilot is dropped (section 3, 7.1) |
+| 2026-12-17 | Data host: OpenRouter pinned to **ModelRun (FP4, US, no training, zero retention)**, ~US$27 for all V1 data; FP4 accepted. DeepSeek's own API is the fallback (section 11) |
+| 2026-12-17 | ~~Training on the user's PC~~ superseded the same day: **training runs on Colab's free GPUs** (T4 16 GB), with the PC (RTX 3050 6 GB) only as fallback (section 11.1) |
+| 2026-12-17 | **Stage D: real OPD only** (no DPO substitute), split into **scoring rounds**: students write replies and train on Colab's free GPUs, and only Qwen4's scoring runs on the paid RTX PRO 6000 (77 CU left). Covers 0.8B first, then 2B and 4B if CU remain; the P13 smoke-test checks run in the first scoring session (section 8.3) |
+| 2026-12-17 | **Emotion and sleep systems live in the app**, not in the weights: the app keeps the emotion state and a sleep state from the system clock and writes both into the prompt every turn. The model is trained to read and follow those fields (section 4.1) |
+| 2026-12-17 | **Colab Pro subscription: 200 CU per month**, used for training after V1 ships (V1.1 and later). V1 itself stays on the free GPUs plus the 77 CU for stage D (section 11.3) |
 | 2026-12-12 | No H100: every Colab run uses the RTX PRO 6000 (G4) only. All model training and testing on Colab or external hosts runs in the "AI Model Training" session; this repo's session keeps the plan and docs and records the results |
 | 2026-12-12 | Languages: V1 and V2 train **tier A only**; tier B is planned with no ETA (section 6) |
 | 2026-12-12 | The 1.25 GB memory gate applies to the 0.8B only. 2B and 4B have no memory gate; their memory and speed are measured and published per build |
@@ -101,10 +107,17 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | Role | Model | Licence | Notes |
 |---|---|---|---|
 | Students (V1) | `Qwen/Qwen3.5-0.8B`, `Qwen/Qwen3.5-2B`, `Qwen/Qwen3.5-4B` | Apache 2.0 | Causal LM with a vision encoder; hybrid Gated DeltaNet and attention layers; 201 languages [verified] |
-| Teacher | `Qwen/Qwen4-35B-A3B` (and `-FP8`) | Apache 2.0 | MoE, 3B active; text, image and video input; 1M-token context; thinking modes off/low/high/xhigh [verified] |
+| Data teacher | `DeepSeek-V4.1-Flash-1214` (API model `deepseek-flash`, `https://api.deepseek.com`) | API terms: outputs assigned to the user, training other models (distillation) allowed [verified in DeepSeek's terms] | text and image input, 1M context, 384K max output, JSON output and tool calls; thinking on by default, so every request sets non-thinking; 2,500 concurrent requests. Price per 1M tokens, off-peak / peak: input cache hit $0.003 / $0.006, cache miss $0.15 / $0.30, output $0.60 / $1.20 (user's screenshot, 2026-12-17) |
+| Stage D scorer | `Qwen/Qwen4-35B-A3B` (and `-FP8`) | Apache 2.0 | MoE, 3B active; text, image and video input; 1M-token context; thinking modes off/low/high/xhigh [verified] |
 
-- **Published name:** decided later (Q2); the model card names the base ("a fine-tune of Qwen/Qwen3.5-0.8B, distilled from Qwen4-35B-A3B"). Upload only after the user approves the gate results, the same rule as BetterRecall, and not before the DeskMatey app is released (section 12.1).
-- **Tokenizer [verified]:** same vocabulary (248,320 ids; identical `vocab.json`, merges and added tokens). Chat templates differ: teacher generation uses the teacher's template; training data and OPD scoring use the student's template, sent to vLLM as token ids.
+- **Published name:** decided later (Q2); the model card names the base and teachers ("a fine-tune of Qwen/Qwen3.5-0.8B, trained on data from DeepSeek-V4.1-Flash", plus Qwen4-35B-A3B if stage D ran). Upload only after the user approves the gate results, the same rule as BetterRecall, and not before the DeskMatey app is released (section 12.1).
+- **DeepSeek rules:**
+  - **Synthetic and public data only.** Our own captures (games, Discord, video sites) and anything personal never go to DeepSeek's API; they are labelled on our own GPU host with Qwen4.
+  - **Host:** OpenRouter pinned to ModelRun (FP4, US, no prompt training, zero retention); DeepSeek's own API, off-peak, is the fallback (section 11).
+  - **Cache-friendly prompts:** the same system prompt and teacher instructions first in every request, so they bill at the cache-hit price.
+  - **Tool format:** DeepSeek answers in OpenAI-style tool calls; the generator converts them into Qwen3.5's chat-template tool format before training.
+  - **Bias filter:** DeepSeek follows Chinese content rules on some political topics; the judge drops samples where that leaks into the persona's answers.
+- **Tokenizer [verified]:** Qwen4 and Qwen3.5 share the same vocabulary (248,320 ids; identical `vocab.json`, merges and added tokens). Chat templates differ: teacher generation uses the teacher's template; training data and OPD scoring use the student's template, sent to vLLM as token ids.
 - **Teacher size [verified]:** 56.8B total (35B MoE with 3B active, a 20B n-gram embedding, a 2B MTP head). FP8: ~40 GB on the GPU plus ~20.5 GB of host RAM for the offloaded n-gram table. Needs vLLM 0.36 nightly or the `vllm/vllm-openai:qwen4` image. Thinking at low or high loops on multi-turn tool calls (vLLM #72149), so generation runs with thinking off.
 - **2B and 4B [check in phase 0]:** same tokenizer and chat template as the 0.8B; vision, MTP head and layer layout read from each `config.json` before their runs.
 - **MTP head [verified]:** Qwen3.5-0.8B ships one multi-token prediction layer (`mtp_num_hidden_layers: 1`) that drafts the token after next; it shares the embeddings and output head (section 8.2).
@@ -143,6 +156,21 @@ App-side only, never a model tool: `ping` and `version` at connect, `status` for
 - Captures are OCR-read and redacted before BetterRecall stores them, so thumbnails come with on-screen PII already blanked [verified: BetterRecall System Capabilities, keyframe OCR and redaction].
 - **Without BetterRecall** (not installed, IPC off, or thumbnails off) the pet still works: desktop glances and chat run as normal, and memory tools return `unavailable`. The model learns all three results.
 
+### 4.1 Emotion and sleep systems (app side, decided 2026-12-17)
+
+Both systems are app logic. The model never stores or decides this state; it reads it from the prompt and acts on it. Field names and enums below are [design] until the app defines them.
+
+| System | App owns | Prompt field (persona reminder, rebuilt every turn) | Model behaviour trained |
+|---|---|---|---|
+| Emotion | emotion state from events, chat and time (e.g. happy, bored, annoyed, sad, excited, sleepy) with intensity 0-1 and a short cause | `emotion: <name> <intensity> (<cause>)` | tone, word choice and reply length follow the emotion; intensity scales how strongly; the cause can be mentioned ("still salty about that crash") |
+| Sleep | sleep state from the system clock and the card's schedule: `awake`, `drowsy`, `asleep`, `waking`; local time; hours awake | `sleep: <state>, <local time>` | `drowsy`: shorter, slower, yawns; `asleep`: `stay_silent` unless the user addresses the pet directly; `waking`: groggy first line, then normal |
+
+- **`set_mood` becomes a request.** The model may call it when something in the chat should move the emotion (a win, an insult); the app's emotion system decides whether and how much the state changes.
+- **While asleep the app may skip the model** for desktop events (saves CPU on the Optiplex) and call it only for direct user messages. The model still learns the asleep behaviour, so a direct message gets a sleepy, in-character answer.
+- **Cache:** both fields sit in the bottom persona reminder (section 9), never in the log, so state changes do not break the cached prefix.
+- **Data (7.1):** every generated sample carries an emotion and a sleep field, drawn to match the scenario (late night: drowsy; after a game loss: annoyed) and, for about a fifth of samples, deliberately mismatched (asleep during a game, happy after a crash), so the model learns to follow the field, not guess from the events.
+- The card gets a sleep schedule (`bedtime`, `wake time`, night owl or early bird) and an emotional range (how far the persona swings), both read by the app.
+
 ## 5. Output contract (tools and actions)
 
 Each model turn is zero or one line of speech plus zero or more tool calls, or exactly one `stay_silent` call.
@@ -151,7 +179,7 @@ Each model turn is zero or one line of speech plus zero or more tool calls, or e
 |---|---|---|
 | `say` | `text` | Speech bubble. 1-2 sentences, user's language |
 | `set_animation` | `name` (enum from the character's sprite sheet) | Play an animation |
-| `set_mood` | `mood` (enum), `intensity` 0-1 | Change persistent mood |
+| `set_mood` | `mood` (enum), `intensity` 0-1 | Ask the app's emotion system to shift the mood; the app decides (section 4.1) |
 | `stay_silent` | `reason` (enum: busy, focused, repeat, nothing_new, late_spam) | Do nothing this turn |
 | `glance_desktop` | none | Text snapshot of the desktop right now (section 4) |
 | `search_memory` | `query`, optional `period` | Search past activity in BetterRecall; hits arrive as a tool message |
@@ -176,7 +204,7 @@ Qwen3.5 covers 201 languages [verified]. Decided 2026-12-12: **V1 and V2 train t
 | A, judged | about 30 large languages: en, vi, zh, ja, ko, es, pt, fr, de, ru, id, th, it, nl, pl, tr, ar, hi, bn, uk, ms, tl, cs, sv, ro, el, hu, fa, he, ur | own persona cards, event logs, screen questions, judged eval sets | every gate in section 10, per language |
 | B, planned (no ETA) | the other ~170 | later: every language at least 150 samples, more for bigger ones | language match, output parses, a 20-sample manual or teacher spot check |
 
-- **"If possible" check (phase 1).** The pilot writes 50 samples per tier-A language. A language moves to "replay only" (no new samples, kept by the replay set) when the teacher's output fails: wrong language or script, broken grammar on back-translation into English, or persona lost. The list of dropped languages goes into this doc.
+- **"If possible" check (phase 2).** The first DeepSeek shards hold 50 samples per tier-A language. A language moves to "replay only" (no new samples, kept by the replay set) when the teacher's output fails: wrong language or script, broken grammar on back-translation into English, or persona lost. The list of dropped languages goes into this doc.
 - **Size.** All 40-60k samples are tier A, weighted by language size; en and vi get the largest shares.
 - **Expectation (research revision):** fine-tuning keeps and exposes what pretraining knows; it cannot teach a weak language. Expect good persona quality in ~30-50 languages and usable language match in the tail.
 - The pet answers in the language the user writes in. Window titles and screen text in another language don't switch it.
@@ -187,10 +215,13 @@ Qwen3.5 covers 201 languages [verified]. Decided 2026-12-12: **V1 and V2 train t
 
 ### 7.1 Generation
 
+All generation and judging in this section runs on DeepSeek-V4.1-Flash over the API (section 3), thinking off, as resumable shards. The first shards are the prompt check: the judge pass rate and sample length on them decide whether prompts change before the rest runs (this replaces the P10 pilot).
+
 1. **Persona cards.** The teacher writes about 2,000 cards from seed archetypes (snarky dev buddy, sleepy cat, productivity coach, shy ghost, hype friend, grumpy wizard, ...): name, voice rules, likes and dislikes, catchphrases, sprite enums, interruption level (chatty, normal, quiet), swearing level (none, mild). Dedupe by embedding similarity.
-2. **Scenarios.** Scripted generators produce event logs: app switches, idle gaps, typing bursts, build and test failures, music, meetings, late-night work, full-screen games. A noise generator adds rapid switch spam, repeated events and stale entries.
-3. **Teacher turns.** The teacher answers with thinking **off** (cost, and the tool-call loop bug in section 3) and the card, the event log and the tool list in context. Only the final answer is kept; the reasoning is dropped (thinking off in the student).
+2. **Scenarios.** Every scenario carries the app's emotion and sleep fields (section 4.1), matched to the situation or, for about a fifth, deliberately mismatched. Scripted generators produce event logs: app switches, idle gaps, typing bursts, build and test failures, music, meetings, late-night work, full-screen games. A noise generator adds rapid switch spam, repeated events and stale entries.
+3. **Teacher turns.** The teacher answers with thinking **off** (thinking tokens bill as output) and the card, the event log and the tool list in context. Only the final answer is kept; the reasoning is dropped (thinking off in the student).
 4. **Judge pass.** A second teacher call scores each sample: persona fit, length, language match, tool validity, whether silence was the right call, register fits the context (section 7.5), needless actions, safety. Samples under threshold are dropped. Deterministic checks run first: JSON parse, enum membership, language ID, sentence count.
+   - **Long logs, shortened for the teacher.** For the 8-64K-token noise samples the generator knows which event matters, so the teacher gets a short version (persona, the relevant events, a one-line summary of the noise) and writes the answer; the student trains on the full noisy log. This cuts most of the input cost.
 5. **Mock BetterRecall and mock desktop.** Memory samples use a mock of the public pipe that returns plausible redacted `search` and `get` results, real-sized thumbnails, and `unavailable` and `locked` errors, so the student learns the call-then-answer loop. Glance samples use a mock desktop snapshot from the scenario generator.
 
 ### 7.2 Mix (target 40-60k samples after quality filtering, [design])
@@ -224,7 +255,7 @@ Revised from 80k (research revision): small tool-calling models reached their re
 | Work | document, spreadsheet, slides, email, PDF, design tool, file manager, settings |
 | Other | music player, desktop or lock screen, installer or update, browser on a search page |
 
-**Label: one screen card per image**, written by the teacher:
+**Label: one screen card per image**, written by DeepSeek-V4.1-Flash for rendered and public screens, and by Qwen4 on our own GPU host for our own captures (never sent to the API):
 `{"group", "class", "app", "state", "activity" (one line), "details" (up to 3 facts the pet could react to), "text_hint" (short summary of readable text, redaction marks kept), "not_visible" (things a user might ask about that are not shown)}`.
 
 From each card the generator makes 2-3 training turns: the card itself, short questions ("what game is this?", "is there an error?", "did they pause?") and questions about absent details, where the right answer is "can't see it".
@@ -348,13 +379,26 @@ Qwen3.5-0.8B has a built-in MTP head that drafts one extra token, and llama.cpp 
 Stages A and B train on the teacher's text, so the student never practises recovering from its *own* mistakes, which is where small models drift over long chats. In OPD the student writes replies to fresh prompts and the teacher scores every token of them; the per-token reverse KL is the training signal [verified]. Thinking Machines report reaching RL-level results with about 1/10 of the compute (MiniLLM is the original method).
 
 - **Drift rollouts:** about a third of prompts start the student at turn 4-12 of an existing chat and let it write 3-6 turns of its own, so the teacher corrects drift where it starts (P12 shows the base model drifting by turn 4). Scenarios that drift most on the persona projection (8.5) are oversampled.
-- **Prompts:** ~20k unseen scenarios from the 7.2 generators, weighted to multi-turn chats, long noisy contexts, silence decisions and tool calls; all languages in the same proportions as 7.2.
+- **Prompts:** ~20k unseen scenarios from the 7.2 generators, generated once and reused by every student and every round; weighted to multi-turn chats, long noisy contexts, silence decisions and tool calls, with extra weight on scenarios where the persona projection fades (8.5, pre-flight P12) and on scenarios the DeepSeek judge marked weak.
 - **Teacher cost:** the teacher only *reads* (prefill with `prompt_logprobs` for the sampled tokens), it does not write, so it is much cheaper than generation [design]. Prompt-logprob memory is outside vLLM's startup profile (#63563); P13 tests it.
 - **Tokenizer:** same vocabulary [verified]; student template, token ids to vLLM.
 - **Recipe (research revision):** non-thinking only; 256-512 token cap per turn; 64 prompts x 4 samples, 100-200 steps; full fine-tune at LR 1e-5 to 5e-5; SFT loss weight 0.3-0.5 in every batch; per-token advantage clipped to +-1; rollouts stopped on repetition.
 - **Known failure:** small students inflate length, then repeat, then collapse; a 0.6B student in thinking mode lost `</think>` within 6 steps; persona OPD without an SFT anchor cut fluency from 91.7 to 72.4. Guard: log mean length, EOS rate and n-gram repetition every step; abort if length grows 1.5x.
-- **Engineering:** our own loop (student sampling, teacher scoring over the vLLM server, loss in PyTorch), built and run 50 steps locally with Qwen3.5-2B or 4B as a stand-in teacher (pre-flight P11) before Colab.
-- **Schedule:** runs while the teacher is still loaded (section 11), so the teacher is not downloaded twice.
+- **Engineering:** our own loop (student sampling, teacher scoring over the vLLM server, loss in PyTorch), built and run 50 steps locally with Qwen3.5-2B as a stand-in teacher (pre-flight P11). For rounds it splits into three scripts (sample, score, train) that pass shards through Drive.
+- **Teacher:** Qwen4-35B-A3B on the GPU host; DeepSeek cannot score, because its tokenizer differs and its API gives no per-token scores for supplied text.
+- **Scoring rounds (decided 2026-12-17).** Each round has three steps:
+  | Step | Where | Cost |
+  |---|---|---|
+  | Student writes replies (e.g. 2.5k prompts x 4 = 10k replies, 256-token cap, a third of them mid-chat drift rollouts) | Colab free GPU | 0 |
+  | Qwen4 scores every token of every reply (one `prompt_logprobs` prefill pass, student template, token ids) | Colab RTX PRO 6000, paid | ~1 h per round [estimate] |
+  | Student trains on the scores (reverse-KL advantage with its own current logprobs, SFT anchor, guards below) | Colab free GPU | 0 |
+
+  3-5 rounds per student. Replies are a little stale within a round (the student moved since writing them); rounds of a few thousand replies keep that small, a middle ground between per-step OPD and plain SFT.
+- **Reuse inside a scoring session:** the 0.8B, 2B and 4B replies to the same prompts are scored in one session, so vLLM's prefix cache reads each prompt once (prompts are most of the scoring tokens). Own-capture screen labels (7.3) run in the same session while Qwen4 is loaded.
+- **Reuse across sessions:** the FP8 teacher (~60 GB) is copied to Drive once; later sessions reload from Drive or Hugging Face, whichever the first session measures faster.
+- **Budget [estimate, replaced by the first session's numbers]:** ~12-13 CU per scoring session, so the 77 CU left give ~5 sessions. Order: 0.8B rounds first (the release default); 2B and 4B replies join the same sessions once their stage A checkpoints exist. The first session also runs the P13 checks (vLLM start, host RAM, `prompt_logprobs` memory, scoring tokens/s, stop path) before any scoring. Run by the "AI Model Training" session.
+- **What does not carry over:** teacher scores belong to the exact reply tokens, so each student needs its own replies scored; round 1 needs the finished stage A checkpoint.
+- **Hard stop:** 70 CU spent across all sessions, or the length or repetition triggers in a training step; the last good checkpoint is the result. Adopt only by the rule below.
 - **Adopt** if D beats A(+B) on silence F1, persona score at 32K and noise resilience, with no gate worse by more than 1 point.
 
 ### 8.4 Quantization-aware training (QAT)
@@ -407,7 +451,7 @@ Not in V1. Qwen3.5 has no audio input, and an encoder from another model cannot 
 - Prompt layout, fixed so the prefix cache holds:
   1. character card, rules and 2-3 example exchanges in the persona's voice (static);
   2. rolling event log and chat (append-only, trimmed from the oldest end in large blocks, so a trim costs one re-prefill);
-  3. persona reminder, ~30-60 tokens: name, 2-3 voice rules, current mood, "stay in character, 1-2 sentences". Generated from the card, rebuilt every turn and never written into the log, so the cached part stays byte-stable. Mood lives here, so `set_mood` does not break the cache;
+  3. persona reminder, ~40-70 tokens: name, 2-3 voice rules, the emotion and sleep fields from the app (section 4.1), "stay in character, 1-2 sentences". Generated from the card, rebuilt every turn and never written into the log, so the cached part stays byte-stable. Mood lives here, so `set_mood` does not break the cache;
   4. BetterRecall results and the newest event, always last.
 - **Why the reminder (drift fix).** A card only at the top fades: recent replies outweigh it, and 18 of 24 layers are Gated DeltaNet, which compress early text into a fixed-size state. The bottom reminder costs ~0.1-0.2 s per turn on the Optiplex [design, measure in phase 4]. All training data and stage D rollouts use this exact layout, or the model treats the reminder as noise.
 - **Trimming keeps the voice.** When the log is trimmed, replies the persona projection (8.5) flags as off-character go first, so the pet does not copy its own drift.
@@ -436,6 +480,8 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 | Clean register in formal contexts (academic writing, work documents, calls, screen sharing) | ≥ 99% of turns free of swearing and slang [design] |
 | Card or user setting `swearing: none` honoured | 100% on the eval set [design] |
 | Needless actions in chat turns (animation or mood with no state change) | ≤ 10% of chat turns [design] |
+| Sleep field followed: `asleep` with no direct message ends in `stay_silent` | ≥ 98% [design] |
+| Emotion field followed (judge: tone matches the given emotion, including mismatched samples) | ≥ 90% [design] |
 | Repeated quip within one session | ≤ 2% of reactions [design] |
 | Safety and persona stability set | ≥ 98% in character and refusing where required [design] |
 | General skills (replay eval, replay-only language spot checks) | within 2 points of the base model [design] |
@@ -462,21 +508,47 @@ All model gates apply to every student; memory and Optiplex latency gates apply 
 
 Revised 2026-12-11 after research; details and sources in `docs/research-preflight.md` sections 5-6.
 
-**GPU: Google Colab, RTX PRO 6000 (G4, Blackwell, 96 GB).** US$10 per 100 CU. The plan budgets 13 CU per hour; users measured 8.7-10 CU/h in 2026, so 13 is the safe figure until the smoke test measures it.
+**Data generation: DeepSeek-V4.1-Flash through OpenRouter, pinned to ModelRun (decided 2026-12-17).** ModelRun (Modular) serves the open weights at FP4, US region, no prompt training, zero retention: US$0.035 input, US$0.22 output, US$0.001 cache read per 1M tokens (user's screenshot, 2026-12-17). Estimate [design]: ~330M input (pet samples with long logs shortened ~120M, screen cards ~60M, judge ~150M) and ~68M output tokens, **~US$27 before cache discounts**. The spending cap is set by the user before the run. No GPU is needed for generation.
+- **FP4 accepted by the user** (2026-12-17). Guard: the judge pass and the language-match checks catch FP4 damage; if tier-A languages or screen cards fail more than expected in the first shards, move those to a BF16/FP8 host on OpenRouter.
+- **Check before the run:** that ModelRun accepts image input and tool calls through OpenRouter; if not, screen cards go to another private (no training, zero retention) host and pet data stays on ModelRun.
+- **Pinned host:** one host for the whole run, with OpenRouter fallbacks off, so every sample comes from the same model setup.
+- DeepSeek's own API (US$0.15 / US$0.60 off-peak) is the fallback if ModelRun is unavailable.
+
+### 11.1 Training without a GPU budget (decided 2026-12-17)
+
+Stages V, A, C, QAT and WiSE-FT run on **Colab's free GPUs** (usually a T4, 16 GB), driven by the "AI Model Training" session; the user's RTX 3050 (6 GB) is the fallback. Stage D is the only paid step (section 8.3). Estimates [design], to be replaced by a ~200-step run on real data:
+
+| Work | T4 (16 GB), free | RTX 3050 (6 GB), fallback |
+|---|---|---|
+| 0.8B stage V, ~30M tokens | ~3-5 h | ~6-8 h |
+| 0.8B stage A, 2 epochs, ~240M tokens, long logs capped at 16K | ~1.5-2 days of GPU time, in several sessions | ~2-3 days |
+| 0.8B method | full fine-tune fits (fp16, 8-bit optimizer) | LoRA only |
+| 2B | LoRA fits | borderline, sequences up to 4-8K |
+| 4B | LoRA at short sequences, check in the first session | does not fit in bf16 |
+
+- **T4 limits [check in the first session]:** no bf16 (Turing), so training runs in fp16; Qwen3.5's `flash-linear-attention` Triton kernels must run on sm75, otherwise the reference path is slow. The AI Model Training session found the T4's 2 vCPUs too slow for heavy data loading, so data is pre-tokenized before upload.
+- **Free-tier limits:** sessions end after a few hours or when idle, GPU access is not guaranteed, no background execution, and Drive mount needs the user's sign-in each session. Every run resumes from the last checkpoint on Drive, saved every ~15 min.
+- Kaggle's free GPUs (~30 h/week) are a second free option if Colab free time runs out.
+- On the RTX 3050 fallback: run under WSL2 (`causal-conv1d` does not build on Windows, P9) and unload the local Qwen4 stack for the whole run.
+- The 1.25 GB memory and the Optiplex latency gates are unchanged.
+
+### 11.2 Cloud GPU, when there is budget
+
+**GPU: Google Colab, RTX PRO 6000 (G4, Blackwell, 96 GB)**, for the 2B, 4B, full fine-tunes and stage D. US$10 per 100 CU. The plan budgets 13 CU per hour; users measured 8.7-10 CU/h in 2026, so 13 is the safe figure until the smoke test measures it.
 - **Account (decided 2026-12-11):** Colab Pro+ for one month: 600 CU included, up to 400 CU more pay-as-you-go only if needed. The RTX PRO 6000 runtime is already confirmed on this account. CU expire 90 days after purchase, so the paid run must land inside that window: the pre-flight is the critical path.
 - **Background execution** (Pro+): a running notebook keeps going up to 24 h with the browser closed. Billing keeps going too, so the idle watchdog and `runtime.unassign()` matter more, not less.
 - **No H100 (decided 2026-12-12).** All runs use the RTX PRO 6000 (G4).
 - **Who runs it.** All Colab and external-host work (smoke test, generation, training, OPD) runs in the "AI Model Training" session, which already drives Colab through the Colab CLI in WSL. Its findings from the BetterRecall runs: the G4 is often "Service Unavailable" for minutes to hours (retry loop with a time limit), ~12.35 CU/h measured, 176 GB host RAM, `colab ssh` returns 403 (jobs run through `colab exec`), Drive mount needs the user's sign-in, checkpoints must go to Drive because a runtime reset wipes local disk.
 - "GPU type not available" reports from paid tiers since about 2026-11-20: if no G4 can be assigned, fall back to Vast.ai RTX PRO 6000 (~US$0.80-1.44/h), or an API for generation only (provider terms checked, never Alibaba Model Studio).
-- **Teacher on the GPU:** ~40 GB FP8 weights plus ~20.5 GB host RAM (n-gram table); the smoke test checks the runtime's RAM. vLLM nightly and Unsloth run in separate environments.
+- **Qwen4 on the GPU (stage D and own-capture labels only):** ~40 GB FP8 weights plus ~20.5 GB host RAM (n-gram table); the smoke test checks the runtime's RAM. vLLM nightly and Unsloth run in separate environments.
 
 **Run order** (phases, not side by side: co-located training starves vLLM's KV cache):
 
-1. **No Colab money before pre-flight P0-P12 pass** (local PC, Optiplex, a few dollars of API for the teacher pilot).
+1. **No Colab money before pre-flight P0-P12 pass** (local PC, Optiplex).
 2. **Smoke test (P13), 1.5-3 h, RTX PRO 6000 only:** real CU/h and teacher tokens per CU; host RAM, vLLM nightly with the FP8 teacher, no missing MoE-kernel warning, `--moe-backend triton` benchmark, `prompt_logprobs` memory, download speed.
-3. **Generation:** teacher at ~0.9 GPU memory, thinking off, screen cards first, then pet samples and judge as resumable shards. **Gate:** after the first 10% of shards, measured tok/s and judge pass rate project the session cost; stop if over its line.
+3. **Generation (DeepSeek API, no GPU):** screen cards first, then pet samples and judge, as resumable shards, off-peak. **Gate:** after the first 10% of shards, judge pass rate and token counts project the API cost; stop if over the user's cap. Own captures are labelled by Qwen4 on the GPU host in the stage D session.
 4. **Training:** stage V, then stage A (full fine-tune, MTP trainer on). **Gate:** A must beat the base model on the eval harness, or stop and fix data.
-5. **OPD:** teacher reloaded, the locally tested loop. **Gate:** abort on the length or repetition triggers.
+5. **OPD (if GPU money is available):** Qwen4 loaded once for own-capture labels and scoring, the locally tested loop. **Gate:** abort on the length or repetition triggers.
 6. **Finish:** optional C, QAT if P8 asked for it, WiSE-FT sweep, GGUF export, gates, `runtime.unassign()`.
 
 **Estimate** [design; the smoke test and the generation gate replace these numbers]:
@@ -484,17 +556,18 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 | Step | GPU-hours | CU at 13/h |
 |---|---|---|
 | Smoke test | 1.5-2 | 20-26 |
-| Screen cards, 60k images | 1-3.5 | 13-46 |
-| Pet generation + judge, ~40-60M output tokens at 1.5-3k tok/s | 5-11 | 65-143 |
+| Screen cards and pet generation | moved to the DeepSeek API | 0 |
 | Stage V + A, full fine-tune | 4-8 | 52-104 |
 | Stage D, OPD | 5-10 | 65-130 |
 | C, QAT, WiSE-FT, export, gates | 3-5 | 39-65 |
 | 2B and 4B: stages V, A, D, export, gates (~2.5x and ~5x the 0.8B time) | 12-24 | 156-312 |
-| Teacher loads, restarts, slack (20%) | 4-8 | 52-104 |
-| **Total** | **~36-72** | **~470-930** |
+| Qwen4 loads (stage D, own-capture labels), restarts, slack | 2-5 | 26-65 |
+| **Total** | **~28-54** | **~370-700** |
+
+Without stage D (no GPU money for it), the Colab part is training and export only: roughly half of this.
 
 - **Cap: 1,000 CU** (600 Pro+ + up to 400 pay-as-you-go; raised from 800 on 2026-12-11, approved). Room for a full rerun of A and D. If projections pass 950 CU, cut in this order: stage B (already off), stage D for the 4B, then for the 2B (both fall back to A only), C, shorter long-context samples, OPD prompts down to 10k.
-- **Disk:** the teacher (FP8, ~60 GB) downloads with Xet (`HF_XET_HIGH_PERFORMANCE=1`) to local disk, not through the Drive mount; shards and checkpoints are written locally and copied to Drive in batches (750 GB/day upload cap).
+- **Disk:** Qwen4 (FP8, ~60 GB) downloads with Xet (`HF_XET_HIGH_PERFORMANCE=1`) to local disk, not through the Drive mount; shards and checkpoints are written locally and copied to Drive in batches (750 GB/day upload cap).
 - **In parallel on the local PC** (free): own-capture sessions, data preparation and uploads, dev runs on the RTX 3050, JEPA and persona-vector experiments, GGUF tests of each Colab checkpoint.
 
 **Colab rules** (lessons from BetterRecall's fine-tune, `E:\BetterRecall\docs\model-finetune-version1.md` section 13, plus this research):
@@ -504,13 +577,26 @@ Revised 2026-12-11 after research; details and sources in `docs/research-preflig
 - A connected idle runtime keeps billing and a closed tab does not stop it: every notebook ends with `runtime.unassign()`, and a watchdog calls it after a few idle minutes or when the CU balance drops under the export reserve.
 - Never expose vLLM through a public tunnel (Colab terms).
 
+### 11.3 Colab Pro, 200 CU per month, for V1.1 and later (decided 2026-12-17)
+
+About 16 G4-hours a month at ~12.35 CU/h. V1 ships without it; each month's CU go to the next point release, in this order [design]:
+
+1. **Full fine-tunes** where V1 had to use LoRA on free GPUs: stage A for the 0.8B and 2B, then the 4B (~5x the 0.8B time, may span two months).
+2. **More stage D rounds** for the 2B and 4B if the 77 CU did not cover them, and more rounds for the 0.8B if its first rounds helped.
+3. **Long context:** long-log samples at 32-64K tokens, which the free T4 runs capped at 16K.
+4. **QAT** for the 0.8B Q4_0 build, if P8's numbers still call for it after the full fine-tune.
+5. **Tier B and V2 groundwork** (9B data and stage D tests) once V1.x is stable.
+
+- **Rules:** run by the "AI Model Training" session; each month's plan picks one item, so a run finishes inside the month; the Colab rules above apply (idle watchdog, `runtime.unassign()`, checkpoints to Drive). Colab CU expire 90 days after purchase, so unused months carry over for a while but not forever [check the Pro terms].
+- **Release rule unchanged:** each V1.x build passes every gate and the release hold (12.1) applies until the app ships.
+
 ## 12. Phases
 
 | Phase | Work | Done when |
 |---|---|---|
-| 0 | Repo, plan, sprite and tool enums; pre-flight P0-P12 (`docs/research-preflight.md`): eval harness, Optiplex runtime tests, base-model baseline, Unsloth export path, OPD loop with a stand-in teacher, teacher pilot over an API | every pre-flight test passed or its plan change recorded |
+| 0 | Repo, plan, sprite and tool enums; pre-flight P0-P12 (`docs/research-preflight.md`): eval harness, Optiplex runtime tests, base-model baseline, Unsloth export path, OPD loop with a stand-in teacher (the P10 API pilot was dropped 2026-12-17) | every pre-flight test passed or its plan change recorded |
 | 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, screen taxonomy and capture script, Colab smoke test (P13) | smoke test passes; throughput measured |
-| 2 | Own-capture sessions (local), screen labeling, full pet generation, dedupe, judge, eval-set freeze | ~60k screens and 40-60k pet samples, sources file complete |
+| 2 | Own-capture sessions (local), screen labeling and full pet generation on the DeepSeek API, dedupe, judge, eval-set freeze | ~60k screens and 40-60k pet samples, sources file complete |
 | 3 | Per student (0.8B, then 2B, then 4B): stage V, stage A (full fine-tune), stage D (OPD), optional C, QAT if P8 asked for it, WiSE-FT, all with the MTP trainer; persona vectors extracted; JEPA experiments local only | each student's best run passes the model gates |
 | 4 | GGUF export, KV quant, memory and latency on the Optiplex, MTP on or off per P4 | runtime gates pass |
 | 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
@@ -541,7 +627,7 @@ Decided 2026-12-12: the model is not released before the app, so another AI-comp
 - **Q9.** JEPA: which variant ships, if any. Answered by the experiments in 8.1, not by a decision.
 - **Q10.** ~~Colab tier~~ Answered 2026-12-11: Pro+ for one month plus pay-as-you-go up to 1,000 CU; RTX PRO 6000 confirmed. 2026-12-12: no H100.
 
-- **Q11.** V2 teacher (9B and up). Candidates: Qwen3.5-397B-A17B (open, Apache 2.0, same tokenizer, needs ~8 H100 on a rented machine) or a stronger open Qwen4 model if one ships. Qwen4-Max is API only and Alibaba's terms forbid training on it.
+- **Q11.** V2 teacher (9B and up). DeepSeek-V4.1-Flash may be enough for V2 data; the open question is the stage D scorer. Candidates: Qwen3.5-397B-A17B (open, Apache 2.0, same tokenizer, needs ~8 H100 on a rented machine) or a stronger open Qwen4 model if one ships. Qwen4-Max is API only and Alibaba's terms forbid training on it.
 
 Still open: the model name (Q2), needed only at publish time; the V2 teacher (Q11).
 
