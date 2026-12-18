@@ -7,14 +7,14 @@ Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives 
 2. Decision log
 3. Models
 4. Split of work between DeskMatey and BetterRecall
-5. Output contract (tools and actions)
+5. Output contract (tools and actions; 5.1 compact output format)
 6. Languages
 7. Synthetic dataset
 8. Distillation and fine-tuning (8.1 JEPA research track, 8.2 multi-token prediction, 8.3 on-policy distillation, 8.4 quantization-aware training, 8.5 persona vectors, 8.6 V2 audio research track)
 9. Export and runtime
 10. Gates
 11. Compute and budget
-12. Phases
+12. Phases (12.1 release hold, 12.2 paper track)
 13. Open questions
 14. Sources
 
@@ -59,7 +59,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-11 (from the brief) | bf16 LoRA or full fine-tune with Unsloth; no 4-bit QLoRA on Qwen3.5 |
 | 2026-12-11 (from the brief) | Response-only loss masking |
 | 2026-12-11 (from the brief) | Thinking off by default; GGUF Q4_K_M and Q4_0 export; quantized KV cache; append-only prompt layout |
-| 2026-12-11 [design] | Tool calls use Qwen's own chat-template tool format, so llama.cpp's tool parser reads them without custom code |
+| 2026-12-11 [design] | ~~Tool calls use Qwen's own chat-template tool format, so llama.cpp's tool parser reads them without custom code~~ superseded 2026-12-18 by the compact output format (5.1) |
 | 2026-12-11 | DeskMatey talks to BetterRecall over its public IPC pipe, not MCP (section 4) |
 | 2026-12-11 | The pet takes its own desktop glances, as text only: no screenshot, mostly desktop actions (answers Q3) |
 | 2026-12-11 | Images reach the model only through BetterRecall (`thumb` of a stored capture). The earlier "user drops an image on the pet" input is out of scope |
@@ -96,6 +96,8 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-17 | **Stage D: real OPD only** (no DPO substitute), split into **scoring rounds**: students write replies and train on Colab's free GPUs, and only Qwen4's scoring runs on the paid RTX PRO 6000 (77 CU left). Covers 0.8B first, then 2B and 4B if CU remain; the P13 smoke-test checks run in the first scoring session (section 8.3) |
 | 2026-12-17 | **Emotion and sleep systems live in the app**, not in the weights: the app keeps the emotion state and a sleep state from the system clock and writes both into the prompt every turn. The model is trained to read and follow those fields (section 4.1) |
 | 2026-12-17 | **Colab Pro subscription: 200 CU per month**, used for training after V1 ships (V1.1 and later). V1 itself stays on the free GPUs plus the 77 CU for stage D (section 11.3) |
+| 2026-12-18 | **Paper track added**: a research paper on the budget OPD recipe, a companion behaviour benchmark and the sub-1 GB 0.8B. Written after V1 results; arXiv and the eval set go public on or after the app's release day, never before (section 12.2) |
+| 2026-12-18 | **Compact output format**: the model writes one short line (`@anim wave @mood happy 60 annoyed 30 ~80 | text`) instead of JSON tool calls; the app expands it into the tool contract. Mood blends, intensities and the confidence value stay; emotions, animations and `@act` actions come from the app's config, so custom ones work without retraining. A grammar in the host inserts forced tokens in one batch (sections 5.1, 9) |
 | 2026-12-12 | No H100: every Colab run uses the RTX PRO 6000 (G4) only. All model training and testing on Colab or external hosts runs in the "AI Model Training" session; this repo's session keeps the plan and docs and records the results |
 | 2026-12-12 | Languages: V1 and V2 train **tier A only**; tier B is planned with no ETA (section 6) |
 | 2026-12-12 | The 1.25 GB memory gate applies to the 0.8B only. 2B and 4B have no memory gate; their memory and speed are measured and published per build |
@@ -115,7 +117,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
   - **Synthetic and public data only.** Our own captures (games, Discord, video sites) and anything personal never go to DeepSeek's API; they are labelled on our own GPU host with Qwen4.
   - **Host:** OpenRouter pinned to ModelRun (FP4, US, no prompt training, zero retention); DeepSeek's own API, off-peak, is the fallback (section 11).
   - **Cache-friendly prompts:** the same system prompt and teacher instructions first in every request, so they bill at the cache-hit price.
-  - **Tool format:** DeepSeek answers in OpenAI-style tool calls; the generator converts them into Qwen3.5's chat-template tool format before training.
+  - **Tool format:** DeepSeek answers in OpenAI-style tool calls; the generator converts them into the compact line format (5.1) before training. The teacher never writes the compact format itself, so it cannot get it wrong.
   - **Bias filter:** DeepSeek follows Chinese content rules on some political topics; the judge drops samples where that leaks into the persona's answers.
 - **Tokenizer [verified]:** Qwen4 and Qwen3.5 share the same vocabulary (248,320 ids; identical `vocab.json`, merges and added tokens). Chat templates differ: teacher generation uses the teacher's template; training data and OPD scoring use the student's template, sent to vLLM as token ids.
 - **Teacher size [verified]:** 56.8B total (35B MoE with 3B active, a 20B n-gram embedding, a 2B MTP head). FP8: ~40 GB on the GPU plus ~20.5 GB of host RAM for the offloaded n-gram table. Needs vLLM 0.36 nightly or the `vllm/vllm-openai:qwen4` image. Thinking at low or high loops on multi-turn tool calls (vLLM #72149), so generation runs with thinking off.
@@ -162,7 +164,7 @@ Both systems are app logic. The model never stores or decides this state; it rea
 
 | System | App owns | Prompt field (persona reminder, rebuilt every turn) | Model behaviour trained |
 |---|---|---|---|
-| Emotion | emotion state from events, chat and time (e.g. happy, bored, annoyed, sad, excited, sleepy) with intensity 0-1 and a short cause | `emotion: <name> <intensity> (<cause>)` | tone, word choice and reply length follow the emotion; intensity scales how strongly; the cause can be mentioned ("still salty about that crash") |
+| Emotion | emotion state from events, chat and time (e.g. happy, bored, annoyed, sad, excited, sleepy) as a blend of up to two emotions, each with intensity 0-100, and a short cause | `emotion: <name> <0-100>[, <name> <0-100>] (<cause>)`, e.g. `emotion: happy 60, annoyed 30 (lost the match, laughing it off)` | tone, word choice and reply length follow the emotion; intensity scales how strongly; the cause can be mentioned ("still salty about that crash") |
 | Sleep | sleep state from the system clock and the card's schedule: `awake`, `drowsy`, `asleep`, `waking`; local time; hours awake | `sleep: <state>, <local time>` | `drowsy`: shorter, slower, yawns; `asleep`: `stay_silent` unless the user addresses the pet directly; `waking`: groggy first line, then normal |
 
 - **`set_mood` becomes a request.** The model may call it when something in the chat should move the emotion (a win, an insult); the app's emotion system decides whether and how much the state changes.
@@ -179,7 +181,7 @@ Each model turn is zero or one line of speech plus zero or more tool calls, or e
 |---|---|---|
 | `say` | `text` | Speech bubble. 1-2 sentences, user's language |
 | `set_animation` | `name` (enum from the character's sprite sheet) | Play an animation |
-| `set_mood` | `mood` (enum), `intensity` 0-1 | Ask the app's emotion system to shift the mood; the app decides (section 4.1) |
+| `set_mood` | `moods`: one or two of (`mood` enum, `intensity` 0-100); `confidence` 0-100 | Ask the app's emotion system to shift the mood to this blend; `confidence` is how sure the model is that the moment calls for it. The app decides, weighting the request by confidence (section 4.1) |
 | `stay_silent` | `reason` (enum: busy, focused, repeat, nothing_new, late_spam) | Do nothing this turn |
 | `glance_desktop` | none | Text snapshot of the desktop right now (section 4) |
 | `search_memory` | `query`, optional `period` | Search past activity in BetterRecall; hits arrive as a tool message |
@@ -191,9 +193,44 @@ Each model turn is zero or one line of speech plus zero or more tool calls, or e
 
 Tool results can also be `unavailable` (no BetterRecall, IPC off, thumbnails off) or `locked`.
 
-- The enums are listed in the system prompt per character, so the model learns to read them from the card rather than memorise one fixed set.
+- The enums are listed in the system prompt per character and app config, so the model learns to read them rather than memorise one fixed set; custom emotions and actions are covered in 5.1.
 - Most chat turns are a `say` alone. `set_animation` and `set_mood` appear only when something changes; a conversation can run many turns with no other action (section 7.5).
 - Malformed output is a bug the app must survive: it drops the turn and logs it. The gate (section 10) keeps this under 0.5%.
+
+### 5.1 Compact output format (decided 2026-12-18)
+
+The table above is the contract the app works with. The model does not write it as JSON: it writes one compact line, and the app expands that line into the tool calls. The JSON wrapper costs ~25 tokens per action; the compact line costs ~3-8, which means faster replies on the Optiplex and less format for a 0.8B to learn.
+
+**Line shape:** zero or more `@` tags, then ` | ` and the speech, or tags alone.
+
+```
+@anim wave @mood happy 60 annoyed 30 ~80 | Damn, that boss again?
+Nice, finally beat it.
+@silent focused
+@search "boss fight" today
+@view 4812 high
+```
+
+| Tag | Expands to | Notes |
+|---|---|---|
+| (text after ` \| `, or a line with no tags) | `say` | free text, the only unconstrained part |
+| `@anim <name>` | `set_animation` | name from the card's sprite enum |
+| `@mood <name> <0-100> [<name> <0-100>] [~<0-100>]` | `set_mood` | one or two moods (a blend, such as half happy, half annoyed); `~` is the confidence |
+| `@silent <reason>` | `stay_silent` | must be the whole line |
+| `@glance` | `glance_desktop` | |
+| `@search "<query>" [<period>]` | `search_memory` | query in JSON string escaping |
+| `@act <name> [<arg>]` | the custom action of that name | actions defined in the app's config (wave at cursor, sit on window, throw confetti); optional argument typed by the config |
+| `@open <id>` / `@view <id> <low\|high>` / `@latest <1-4> <low\|high>` | `open_memory` / `view_memory` / `view_latest` | |
+
+- **Numbers are integers 0-100,** not 0-1 decimals: Qwen's tokenizer splits digits one by one, so `60` is two tokens and `0.60` four. Steps of 10 are enough for training data; the app may smooth between turns.
+- **Plain words, no new special tokens.** Tags are ordinary text, so changing an enum needs no new embedding rows and no retraining.
+- **Custom emotions and actions from the app's config.** Animations, emotions and `@act` actions are whatever the app's config and the character card define, not a fixed list in the weights. Each entry has a name and a one-line description, listed in the static system prompt (part 1 of the layout in section 9, so the cache holds), and the host builds the grammar from the same config, so the model can only pick names that exist.
+  - **Training for it:** each persona card draws its own random set of emotions, animations and actions, about a third of them invented names with descriptions (`flustered`, `zoomies`, `@act hide_behind_window`), so the model learns to read the list and the descriptions instead of memorising names.
+  - **Gate:** on a held-out set of configs with names never seen in training, the model picks a fitting listed name ≥ 95% of the time [design] (section 10).
+  - The base emotion set (happy, bored, annoyed, sad, excited, sleepy) is only a default config; the app's emotion system (4.1) works on whatever names the config holds.
+- **Grammar and forced tokens.** The host builds a GBNF grammar per character from the card's enums. Where the grammar allows only one continuation (the rest of an enum name once its prefix is unique, the space and digits after `@mood happy`), the host appends those tokens itself and sends the run to llama.cpp as one batch, which costs about as much as one or two decode steps instead of one per token. Forced runs end at token boundaries that match how the tokenizer splits the full line, so the model never sees a split it was not trained on [check in phase 4; llama.cpp may already batch these, otherwise our host does].
+- **Parsing:** the app's parser is strict; a line it cannot expand is dropped and logged, the same as malformed JSON before (gate in section 10).
+- **Training and stage D** use the compact line everywhere, including the Qwen4 scorer's prompts in stage D, so the scorer judges the same format the student writes.
 
 ## 6. Languages
 
@@ -447,6 +484,7 @@ Not in V1. Qwen3.5 has no audio input, and an encoder from another model cannot 
 
   About a third of the weights is the 248K-token embedding table, which is why the files are large for 0.8B.
 - Check the exported chat template and EOS token against the training template; a mismatch is the usual cause of a GGUF that behaves worse than the checkpoint.
+- Output goes through the per-character grammar with forced-run batching (5.1); the app expands the compact line into tool calls.
 - llama.cpp with KV cache `-ctk q4_0 -ctv q4_0` (Hadamard rotation in mainline) and MTP speculative decoding (`--spec-type draft-mtp --spec-draft-n-max 2-3`; flag names checked against the llama.cpp version we pin). Turbo3 forks are tried only if mainline misses the memory gate.
 - Prompt layout, fixed so the prefix cache holds:
   1. character card, rules and 2-3 example exchanges in the persona's voice (static);
@@ -465,7 +503,8 @@ Measured on held-out sets the teacher never saw during generation. Numbers marke
 
 | Gate | Threshold |
 |---|---|
-| Output parses (tool format, enums, argument types) | ≥ 99.5% |
+| Output parses (compact line format, enums, argument types) | ≥ 99.5% |
+| Custom names: fitting pick from a config with names never seen in training (5.1) | ≥ 95% [design] |
 | Language match with the user's message, tier A | ≥ 98% per language |
 | Language match, tier B (once tier B is trained) | ≥ 95% per language |
 | Reply length | ≥ 95% of `say` texts at 2 sentences or fewer |
@@ -597,11 +636,11 @@ About 16 G4-hours a month at ~12.35 CU/h. V1 ships without it; each month's CU g
 | 0 | Repo, plan, sprite and tool enums; pre-flight P0-P12 (`docs/research-preflight.md`): eval harness, Optiplex runtime tests, base-model baseline, Unsloth export path, OPD loop with a stand-in teacher (the P10 API pilot was dropped 2026-12-17) | every pre-flight test passed or its plan change recorded |
 | 1 | Generators, persona cards, mock BetterRecall pipe and mock desktop, screen taxonomy and capture script, Colab smoke test (P13) | smoke test passes; throughput measured |
 | 2 | Own-capture sessions (local), screen labeling and full pet generation on the DeepSeek API, dedupe, judge, eval-set freeze | ~60k screens and 40-60k pet samples, sources file complete |
-| 3 | Per student (0.8B, then 2B, then 4B): stage V, stage A (full fine-tune), stage D (OPD), optional C, QAT if P8 asked for it, WiSE-FT, all with the MTP trainer; persona vectors extracted; JEPA experiments local only | each student's best run passes the model gates |
+| 3 | Per student (0.8B, then 2B, then 4B): stage V, stage A (full fine-tune), stage D (OPD), optional C, QAT if P8 asked for it, WiSE-FT, all with the MTP trainer; persona vectors extracted; JEPA experiments local only; paper ablations and baselines (12.2), every run in the run log | each student's best run passes the model gates |
 | 4 | GGUF export, KV quant, memory and latency on the Optiplex, MTP on or off per P4 | runtime gates pass |
 | 5 | App integration: llama.cpp host, BetterRecall public-pipe client and tool mapping, desktop hooks for glances | pet runs a day on the dev PC |
 | 5b | DeskMatey app (Rust) finished and polished around the model; trusted testers only | the user signs off the app for public release |
-| 6 | Model card, user approval, Hugging Face upload of every V1 build, on or after the app's release day | published |
+| 6 | Model card, user approval, Hugging Face upload of every V1 build, on or after the app's release day; paper and eval set published the same day (12.2) | published |
 
 ### 12.1 Release hold
 
@@ -612,6 +651,38 @@ Decided 2026-12-12: the model is not released before the app, so another AI-comp
 - **Stays public meanwhile:** this repo's code, plan and training scripts (AGPL-3.0). They do not contain the weights; repeating the work needs the data and the Colab budget.
 - **Release:** on or after the app's public release day, every V1 build (0.8B, 2B, 4B; Q4, Q8_0, F16) is published on Hugging Face for free under AGPL-3.0, with the Qwen base's Apache 2.0 licence and notice included. Any project may use it under those terms.
 - V2 follows the same rule against the V2 app features (Live2D / Live3D, long-term chat).
+
+### 12.2 Paper track
+
+Decided 2026-12-18. One paper about V1, written from the runs we already plan; it adds ablations and logging, not new training goals.
+
+**Contributions** (each must hold up in the results, or it is cut from the paper):
+
+1. **On-policy distillation on a free-GPU budget.** The stage D scoring-round split (8.3): students sample and train on free GPUs, only teacher scoring runs on paid GPU time, and shared prompts are scored once for all three students. Report quality per CU against a single-machine OPD loop.
+2. **A companion behaviour benchmark.** Built from the frozen eval set (section 10), synthetic and public data only. Scores: tone fit by context (gamer reactions vs. formal writing, 7.5), say-only multi-turn chat, emotion and sleep field following including mismatched turns (4.1), tool-call validity (5), persona drift over 40 turns, screen glance answers (7.3).
+3. **A sub-1 GB companion model.** The 0.8B with vision and tools inside the 1.25 GB model-plus-app gate on the Optiplex, with latency and memory per GGUF build.
+
+**Ablations** (added to phase 3; run on the 0.8B unless a row says otherwise, on free GPUs where they fit):
+
+| Ablation | Compare |
+|---|---|
+| Stage D | stage A only vs. A + D; for the 0.8B, 2B and 4B |
+| Scoring rounds | 1, 3 and 5 rounds, quality per CU |
+| Persona reminder | none vs. short vs. full (~40-70 tokens, section 9), drift score |
+| Mismatch share | 0%, 10%, 20% mismatched emotion and sleep fields |
+| Quantization | F16 vs. Q8_0 vs. Q4, with and without QAT if it ran (8.4) |
+| Output format | JSON tool calls vs. compact line vs. compact line with forced-run batching (5.1): tokens per turn, latency on the Optiplex, parse rate |
+| MTP | speculative decoding on vs. off, tokens per second on the Optiplex |
+
+**Baselines:** stock Qwen3.5-0.8B, 2B and 4B with the same system prompt and persona card; the DeepSeek teacher's own score on the benchmark as the upper reference.
+
+**Logging, from the first training run:** every run writes its config, seed, data shard hashes, base checkpoint, CU or GPU hours spent and gate scores to one run log in private storage. A result not in the log is not used in the paper.
+
+**Release timing:** the paper follows the release hold (12.1). The draft stays private; arXiv, the benchmark prompts and scorer go public on or after the app's release day, with the weights. Own captures are never in the benchmark. The paper states that the training data came from DeepSeek-V4.1-Flash under its API terms.
+
+**Venue:** arXiv first, then a workshop on efficient or on-device models. A main-conference submission only if the stage D results clearly beat the baselines per CU.
+
+**Owner:** writing happens in this repo's session; the ablation runs on Colab belong to the "AI Model Training" session.
 
 ## 13. Open questions
 
