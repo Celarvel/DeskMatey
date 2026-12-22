@@ -1,6 +1,6 @@
 # DeskMatey model fine-tune plan (version 1)
 
-Written 2026-12-11. Status: **plan, nothing trained yet**. Every decision lives in section 2; everything still open is in section 13. The evidence behind the 2026-12-11 research revision, the pre-flight tests and the expected outcomes are in `docs/research-preflight.md`. Labels: **[verified]** has a source in section 14, **[design]** is reasoning that was not measured, **[unconfirmed]** is a claim nobody has checked yet.
+Written 2026-12-11. Status: **on hold since 2026-12-22** (the user paused all DeskMatey work, the P13 smoke test included); **plan, nothing trained yet**. Every decision lives in section 2; everything still open is in section 13. The evidence behind the 2026-12-11 research revision, the pre-flight tests and the expected outcomes are in `docs/research-preflight.md`. Labels: **[verified]** has a source in section 14, **[design]** is reasoning that was not measured, **[unconfirmed]** is a claim nobody has checked yet.
 
 ## Contents
 1. What we are building
@@ -98,6 +98,7 @@ It does not do OCR, PII redaction, NSFW filtering or long-term memory itself, an
 | 2026-12-17 | **Colab Pro subscription: 200 CU per month**, used for training after V1 ships (V1.1 and later). V1 itself stays on the free GPUs plus the 77 CU for stage D (section 11.3) |
 | 2026-12-18 | **Paper track added**: a research paper on the budget OPD recipe, a companion behaviour benchmark and the sub-1 GB 0.8B. Written after V1 results; arXiv and the eval set go public on or after the app's release day, never before (section 12.2) |
 | 2026-12-18 | **Compact output format**: the model writes one short line (`@anim wave @mood happy 60 annoyed 30 ~80 | text`) instead of JSON tool calls; the app expands it into the tool contract. Mood blends, intensities and the confidence value stay; emotions, animations and `@act` actions come from the app's config, so custom ones work without retraining. A grammar in the host inserts forced tokens in one batch (sections 5.1, 9) |
+| 2026-12-22 | **Project on hold** (user's words: "currently the project is on hold"). The P13 Colab smoke test never ran and spent no CU; no runtime is active on either Colab account. Prepared files stay in the AI Model Training session's folder, its runbook marked on hold. No DeskMatey work, here or on Colab, until the user resumes it |
 | 2026-12-12 | No H100: every Colab run uses the RTX PRO 6000 (G4) only. All model training and testing on Colab or external hosts runs in the "AI Model Training" session; this repo's session keeps the plan and docs and records the results |
 | 2026-12-12 | Languages: V1 and V2 train **tier A only**; tier B is planned with no ETA (section 6) |
 | 2026-12-12 | The 1.25 GB memory gate applies to the 0.8B only. 2B and 4B have no memory gate; their memory and speed are measured and published per build |
